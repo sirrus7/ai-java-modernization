@@ -1,0 +1,112 @@
+# Byte-compiled / optimized / DLL files (Python)
+__pycache__/
+*.py[cod]
+*$py.class
+
+# C extensions (Python)
+*.so
+
+# Distribution / packaging (Python)
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+pip-wheel-metadata/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# PyInstaller (Python)
+*.manifest
+*.spec
+
+# Unit test / coverage reports (Python)
+htmlcov/
+.tox/
+.nox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+*.py,cover
+.hypothesis/
+.pytest_cache/
+
+# Virtual environments (Python)
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# Jupyter Notebook (Python)
+.ipynb_checkpoints
+
+# Compiled class files (Java)
+*.class
+
+# Log files (Java/Python)
+*.log
+
+# BlueJ files (Java)
+*.ctxt
+
+# Mobile Tools for Java (J2ME)
+.mtj.tmp/
+
+# Package files (Java)
+*.jar
+*.war
+*.nar
+*.ear
+*.zip
+*.tar.gz
+*.rar
+
+# Virtual machine crash logs (Java)
+hs_err_pid*
+
+# Build directories (Java/Python)
+bin/
+build/
+out/
+target/
+
+# IDEs and editors
+.vscode/
+.idea/
+*.sublime-workspace
+*.sublime-project
+*.iml
+
+# Eclipse specific files (Java)
+*.classpath
+*.project
+*.settings/
+
+# NetBeans (Java)
+nbproject/private/
+nbbuild/
+dist/
+nbdist/
+.nb-gradle/
+
+# MacOS
+.DS_Store
+
+# Local settings (Python)
+.env
+.env.*
