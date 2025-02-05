@@ -87,7 +87,7 @@ def get_modified_code(code):
         function_call={"name": "review_code"},
         max_tokens=2000)
 
-        result = response.choices[0].message.get("function_call", {}).arguments
+        result = response.choices[0].message.function_call.arguments
         if result:
             result = json.loads(result)
 
@@ -95,7 +95,7 @@ def get_modified_code(code):
                 print("Code complies with the style guide. No modifications made.")
                 return code
             elif result["status"] == "MODIFIED":
-                print("Modifications were necessary. Here is the updated code:")
+                print("!!!!!!!!!!!!!!!!!!! Modifications were necessary. Here is the updated code:")
                 return result.get("code", code)
 
         print("Unexpected response format.")
