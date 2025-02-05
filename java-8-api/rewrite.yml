@@ -1,0 +1,21 @@
+type: specs.openrewrite.org/v1beta/recipe
+name: com.example.migrate.Java8ToJava22
+displayName: Incremental Migration from Java 8 to Java 22
+description: >
+  This recipe performs an incremental migration:
+    1. Migrates from Java 8 to Java 11.
+    2. Upgrades from Java 11 to Java 17.
+    3. Finally, migrates from Java 17 to Java 22.
+  It adjusts build configurations, refactors code, and addresses API changes.
+recipeList:
+  # Step 1: Migrate from Java 8 to Java 11.
+  # Replace or implement a recipe that updates your code and configuration for Java 11.
+  - org.openrewrite.java.migrate.Java8to11
+
+  # Step 2: Migrate from Java 11 to Java 17.
+  # If a built-in recipe does not exist, you can create your own custom recipe.
+  - com.example.recipes.Java11to17
+
+  # Step 3: Migrate from Java 17 to Java 22.
+  # This recipe might include adjustments for language features and API updates available in Java 22.
+  - com.example.recipes.Java17to22
