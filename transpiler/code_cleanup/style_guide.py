@@ -7,6 +7,8 @@ STYLE_GUIDE = """
         2. Indentation:
            - 4 spaces per indentation level.
 
+        3. There should always be a comment above a class to describe its constructor. Ensure this is present
+
         3. Braces:
            - Always use curly braces, even for single-line statements.
 
