@@ -65,6 +65,16 @@
             <artifactId>h2</artifactId>
             <scope>test</scope>
         </dependency>
+        <dependency>
+            <groupId>org.openrewrite.recipe</groupId>
+            <artifactId>rewrite-migrate-java</artifactId>
+            <version>2.0.2</version> <!-- Update to latest version -->
+        </dependency>
+        <dependency>
+            <groupId>org.openrewrite.recipe</groupId>
+            <artifactId>rewrite-migrate-maven</artifactId>
+            <version>2.0.2</version> <!-- Update to latest version -->
+        </dependency>
     </dependencies>
 
     <build>
@@ -72,13 +82,22 @@
             <plugin>
                 <groupId>org.openrewrite.maven</groupId>
                 <artifactId>rewrite-maven-plugin</artifactId>
-                <version>5.9.0</version>  <!-- Ensure this is the latest version -->
+                <version>5.9.0</version>  <!-- Ensure you use the latest version -->
                 <configuration>
                     <activeRecipes>
+                        <!-- Apply Java migration recipes -->
                         <recipe>org.openrewrite.java.migrate.Java8to21</recipe>
+                        <recipe>org.openrewrite.java.migrate.UpgradeToJava21</recipe>
+
+                        <!-- Upgrade Maven Compiler Plugin -->
+                        <recipe>org.openrewrite.maven.UpgradeMavenCompilerPlugin</recipe>
+
+                        <!-- (Optional) Automatically update deprecated Java 8 APIs -->
+                        <recipe>org.openrewrite.java.cleanup.CommonBestPractices</recipe>
                     </activeRecipes>
                 </configuration>
             </plugin>
+
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
