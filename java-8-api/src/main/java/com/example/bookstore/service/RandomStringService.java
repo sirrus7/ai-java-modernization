@@ -11,11 +11,6 @@ public class RandomStringService {
     private final AlphanumericRandomGenerator alphaNumGen;
     private final SymbolLetterRandomGenerator alphaSymGen;
 
-    public RandomStringService(AlphanumericRandomGenerator alphaNumGen, SymbolLetterRandomGenerator alphaSymGen) {
-        this.alphaNumGen = alphaNumGen;
-        this.alphaSymGen = alphaSymGen;
-    }
-
     public String generateAlphanumericString(int length) {
         return this.alphaNumGen.generateRandomString(length);
     }

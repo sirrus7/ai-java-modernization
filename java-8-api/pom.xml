@@ -70,6 +70,16 @@
     <build>
         <plugins>
             <plugin>
+                <groupId>org.openrewrite.maven</groupId>
+                <artifactId>rewrite-maven-plugin</artifactId>
+                <version>5.9.0</version>  <!-- Ensure this is the latest version -->
+                <configuration>
+                    <activeRecipes>
+                        <recipe>org.openrewrite.java.migrate.Java8to21</recipe>
+                    </activeRecipes>
+                </configuration>
+            </plugin>
+            <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
                 <configuration>

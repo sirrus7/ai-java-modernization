@@ -21,10 +21,6 @@ import java.util.stream.Collectors;
 public class AuthorService {
     private final AuthorRepository authorRepository;
 
-    public AuthorService(AuthorRepository authorRepository) {
-        this.authorRepository = authorRepository;
-    }
-
     @Transactional(readOnly = true)
     public List<AuthorDTO> getAllAuthors() {
         return authorRepository.findAll().stream()
