@@ -13,10 +13,6 @@ import lombok.RequiredArgsConstructor;
 public class RandomStringController {
     private final RandomStringService randomStringService;
 
-    public RandomStringController(RandomStringService randomStringService) {
-        this.randomStringService = randomStringService;
-    }
-
     @GetMapping("/alphanumeric")
     public String generateAlphanumericString(
         @RequestParam(defaultValue = "10") int length

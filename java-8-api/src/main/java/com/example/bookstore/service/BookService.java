@@ -22,11 +22,6 @@ public class BookService {
     private final BookRepository bookRepository;
     private final AuthorRepository authorRepository;
 
-    public BookService(BookRepository bookRepository, AuthorRepository authorRepository) {
-        this.bookRepository = bookRepository;
-        this.authorRepository = authorRepository;
-    }
-
     @Transactional(readOnly = true)
     public List<BookDTO> getAllBooks() {
         return bookRepository.findAll().stream()
