@@ -65,35 +65,31 @@
             <artifactId>h2</artifactId>
             <scope>test</scope>
         </dependency>
-        <dependency>
-            <groupId>org.openrewrite.recipe</groupId>
-            <artifactId>rewrite-migrate-java</artifactId>
-            <version>2.0.2</version> <!-- Update to latest version -->
-        </dependency>
-        <dependency>
-            <groupId>org.openrewrite.recipe</groupId>
-            <artifactId>rewrite-migrate-maven</artifactId>
-            <version>2.0.2</version> <!-- Update to latest version -->
-        </dependency>
     </dependencies>
 
     <build>
-        <plugins>
+    <plugins>
+<plugin>
+    <groupId>org.apache.maven.plugins</groupId>
+    <artifactId>maven-compiler-plugin</artifactId>
+    <version>3.11.0</version>
+    <configuration>
+        <source>21</source>
+        <target>21</target>
+        <fork>true</fork>
+        <compilerArgs>
+            <arg>-J--add-opens=jdk.compiler/com.sun.tools.javac.tree=ALL-UNNAMED</arg>
+        </compilerArgs>
+    </configuration>
+</plugin>
             <plugin>
                 <groupId>org.openrewrite.maven</groupId>
                 <artifactId>rewrite-maven-plugin</artifactId>
-                <version>5.9.0</version>  <!-- Ensure you use the latest version -->
+                <version>5.9.0</version>
                 <configuration>
                     <activeRecipes>
-                        <!-- Apply Java migration recipes -->
-                        <recipe>org.openrewrite.java.migrate.Java8to21</recipe>
+                        <recipe>org.openrewrite.java.spring.boot3.UpgradeSpringBoot_3_2</recipe>
                         <recipe>org.openrewrite.java.migrate.UpgradeToJava21</recipe>
-
-                        <!-- Upgrade Maven Compiler Plugin -->
-                        <recipe>org.openrewrite.maven.UpgradeMavenCompilerPlugin</recipe>
-
-                        <!-- (Optional) Automatically update deprecated Java 8 APIs -->
-                        <recipe>org.openrewrite.java.cleanup.CommonBestPractices</recipe>
                     </activeRecipes>
                 </configuration>
             </plugin>
