@@ -31,9 +31,16 @@
         <dependency>
             <groupId>org.mockito</groupId>
             <artifactId>mockito-core</artifactId>
-            <version>5.3.1</version>
+            <version>5.7.0</version>  <!-- Latest version supporting Java 21 -->
             <scope>test</scope>
         </dependency>
+
+        <dependency>
+            <groupId>net.bytebuddy</groupId>
+            <artifactId>byte-buddy</artifactId>
+            <version>1.14.9</version>  <!-- Supports Java 21 -->
+        </dependency>
+
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-web</artifactId>
@@ -64,6 +71,11 @@
             <groupId>com.h2database</groupId>
             <artifactId>h2</artifactId>
             <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.openrewrite</groupId>
+            <artifactId>rewrite-java</artifactId>
+            <version>8.16.0</version> <!-- Use the latest version -->
         </dependency>
     </dependencies>
 
@@ -105,9 +117,9 @@
                 <configuration>
                     <exportDatatables>true</exportDatatables>
                     <activeRecipes>
-                    <recipe>
-                    org.example.java.migrate.UpgradJava8ToJava21
-                    </recipe>
+                        <recipe>
+                            com.example.java.migrate.UpgradeJava8ToJava21
+                        </recipe>
                     </activeRecipes>
                 </configuration>
                 <dependencies>
