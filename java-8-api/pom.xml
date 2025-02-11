@@ -104,6 +104,11 @@
                 <version>6.1.0</version>
                 <configuration>
                     <exportDatatables>true</exportDatatables>
+                    <activeRecipes>
+                    <recipe>
+                    org.example.java.migrate.UpgradJava8ToJava21
+                    </recipe>
+                    </activeRecipes>
                 </configuration>
                 <dependencies>
                     <dependency>
