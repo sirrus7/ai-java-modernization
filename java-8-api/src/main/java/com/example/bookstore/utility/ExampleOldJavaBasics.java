@@ -2,7 +2,7 @@ package com.example.bookstore.utility;
 
 import java.math.BigDecimal;
 
-public class ExampleOldJava {
+public class ExampleOldJavaBasics {
     Boolean bool = new Boolean(true);
     Byte b = new Byte("1");
     Character c = new Character('c');
@@ -14,9 +14,9 @@ public class ExampleOldJava {
     Short sh3 = new Short(s3);
     Integer i = new Integer(1);
 
-    void divide() {
-        BigDecimal bd = BigDecimal.valueOf(10);
-        BigDecimal bd2 = BigDecimal.valueOf(2);
+    public void Divide() {
+        BigDecimal bd = new BigDecimal(10);
+        BigDecimal bd2 = new BigDecimal(2);
         bd.divide(bd2, BigDecimal.ROUND_DOWN);
         bd.divide(bd2, 1);
         bd.divide(bd2, 1, BigDecimal.ROUND_CEILING);
