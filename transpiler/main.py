@@ -73,15 +73,3 @@ def parse_repo(
 
 if __name__ == "__main__":
     app()
-    # args = parse_args()
-    # root = args.repo_path
-    # print(f"Parsing repo at: {root}")
-    # parsed_repo = traverse_repo(root)
-    # print("Repo parsed")
-    # ast_builder = ASTBuilder()
-    # for file_path in parsed_repo:
-    #     tree = parsed_repo[file_path]
-    #     ast_builder.visit(tree)
-    # # For example, store the result as JSON
-    # with open("parsed_repo.json", "w", encoding="utf-8") as f:
-    #     json.dump(parsed_repo, f, indent=2)

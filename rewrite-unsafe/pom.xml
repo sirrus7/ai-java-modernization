@@ -4,7 +4,7 @@
   xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
   <modelVersion>4.0.0</modelVersion>
 
-  <groupId>com.example.rewriteunsafe</groupId>
+  <groupId>com.example</groupId>
   <artifactId>rewrite-unsafe</artifactId>
   <version>1.0-SNAPSHOT</version>
 
@@ -39,6 +39,13 @@
         <artifactId>rewrite-java</artifactId>
         <scope>compile</scope>
     </dependency>
+
+    <dependency>
+      <groupId>junit</groupId>
+      <artifactId>junit</artifactId>
+      <version>4.13.2</version>
+      <scope>test</scope>
+  </dependency>
 
     <!-- You only need the version that corresponds to your current
     Java version. It is fine to add all of them, though, as
@@ -91,6 +98,7 @@
     <dependency>
       <groupId>org.projectlombok</groupId>
       <artifactId>lombok</artifactId>
+      <version>1.18.32</version>
       <optional>true</optional>
     </dependency>
 

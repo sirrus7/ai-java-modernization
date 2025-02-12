@@ -34,14 +34,14 @@ def apply_llm_to_dir(dir_path, extensions: List[str]):
     for dirpath, _, filenames in os.walk(dir_path):
         for filename in filenames:
             _, ext = os.path.splitext(filename)
-            print(f"examining filepath: {filename} with ext: {ext} for cleanup")
+            # print(f"examining filepath: {filename} with ext: {ext} for cleanup")
             if ext.lower() in extensions:  # adjust extension as needed
-                print(f"traversing filepath: {filename}")
+                # print(f"traversing filepath: {filename}")
                 file_path = os.path.join(dirpath, filename)
-                print(f"cleaning up filepath: {file_path}")
+                # print(f"cleaning up filepath: {file_path}")
                 file_str = read_file_as_string(file_path)
                 modified_code = get_modified_code(file_str)
-                print(f"writing modified code to filepath: {file_path}")
+                # print(f"writing modified code to filepath: {file_path}")
                 write_string_to_file(file_path, modified_code)
 
 def get_modified_code(code):
@@ -95,10 +95,9 @@ def get_modified_code(code):
                 print("Code complies with the style guide. No modifications made.")
                 return code
             elif result["status"] == "MODIFIED":
-                print("!!!!!!!!!!!!!!!!!!! Modifications were necessary. Here is the updated code:")
+                print("Modifications were necessary. Here is the updated code:")
                 return result.get("code", code)
 
-        print("Unexpected response format.")
         return code
 
     except Exception as e:
