@@ -120,6 +120,7 @@
                         <recipe>
                             com.example.java.migrate.UpgradeJava8ToJava21
                         </recipe>
+                        <recipe>com.example.rewriteunsafe.RewriteUnsafe</recipe>
                     </activeRecipes>
                 </configuration>
                 <dependencies>
@@ -127,6 +128,11 @@
                         <groupId>org.openrewrite.recipe</groupId>
                         <artifactId>rewrite-migrate-java</artifactId>
                         <version>3.2.0</version>
+                    </dependency>
+                    <dependency>
+                        <groupId>com.example</groupId>
+                        <artifactId>rewrite-unsafe</artifactId>
+                        <version>1.0-SNAPSHOT</version>
                     </dependency>
                 </dependencies>
             </plugin>
