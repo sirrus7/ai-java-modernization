@@ -1,11 +1,5 @@
 package com.example.rewriteunsafe;
 
-/**
- * Hello world!
- *
- */
-package com.example.rewriteunsafe;
-
 import org.openrewrite.Recipe;
 import org.openrewrite.TreeVisitor;
 import org.openrewrite.ExecutionContext;
@@ -16,11 +10,11 @@ import org.openrewrite.java.MethodMatcher;
 import org.openrewrite.java.tree.J;
 
 public class RewriteUnsafe extends Recipe {
-    private static final MethodMatcher UNSAFE_DEFINE_CLASS = new MethodMatcher("sun.misc.Unsafe defineClass(String, byte[], int, int, ..)");
-
-    public ReplaceUnsafe() {
+    public RewriteUnsafe() {
         super();
     }
+
+    private static final MethodMatcher UNSAFE_DEFINE_CLASS = new MethodMatcher("sun.misc.Unsafe defineClass(String, byte[], int, int, ..)");
 
     @Override
     public String getDisplayName() {
@@ -56,5 +50,24 @@ public class RewriteUnsafe extends Recipe {
                 );
             }
         };
+    }
+
+    @Override
+    public J.MethodInvocation visitMethodInvocation(J.MethodInvocation method, ExecutionContext ctx) {
+        J.MethodInvocation mi = super.visitMethodInvocation(method, ctx);
+
+        if (UNSAFE_DEFINE_CLASS.matches(mi)) {
+            System.out.println("!!!!Matched Unsafe.defineClass in: " + mi);
+            maybeRemoveImport("sun.misc.Unsafe");
+            return methodHandlesTemplate.apply(
+                updateCursor(mi),
+                mi.getCoordinates().replace(),
+                mi.getArguments().get(1)
+            );
+        } else {
+            System.out.println("!!!Did not match: " + mi);
+        }
+
+        return mi;
     }
 }
