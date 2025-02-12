@@ -41,8 +41,9 @@ def apply_llm_to_dir(dir_path, extensions: List[str]):
                 # print(f"cleaning up filepath: {file_path}")
                 file_str = read_file_as_string(file_path)
                 modified_code = get_modified_code(file_str)
+                if file_str != modified_code:
                 # print(f"writing modified code to filepath: {file_path}")
-                write_string_to_file(file_path, modified_code)
+                    write_string_to_file(file_path, modified_code)
 
 def get_modified_code(code):
 
