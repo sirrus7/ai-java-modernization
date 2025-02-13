@@ -3,8 +3,14 @@ import json
 import os
 from typing import List
 from code_cleanup.style_guide import STYLE_GUIDE
+import time
 
-TARGET_MODEL = "gpt-4-turbo"
+GPT_4_TURBO = "gpt-4-turbo"
+GPT_4o = "gpt-4o"
+GPT_4_32K = "gpt-4-32k"
+GPT_35_TURBO = "gpt-3.5-turbo-1106"
+
+TARGET_MODEL = GPT_35_TURBO
 
 class CleanupReadFileException(Exception):
     def __init__(self, *args: object) -> None:
@@ -50,6 +56,8 @@ def apply_llm_to_dir(dir_path, dry_run, extensions: List[str]):
 
 def get_modified_code(code, debug_file_path):
 
+    start = time.time()
+
     prompt = f"""
     You are a code review assistant. Your task is to ensure the provided code complies with the following style guide:
 
@@ -59,15 +67,14 @@ def get_modified_code(code, debug_file_path):
 
     Code:
     {code}
-
-    You will return the results as specified in json
     """
 
     try:
         client = OpenAI(api_key=os.environ.get("OPENAI_API_KEY"))
         response = client.chat.completions.create(model=TARGET_MODEL,
         messages=[
-            {"role": "system", "content": "You are a helpful code review assistant. Please ensure that any code you return is correctly quoted as a string. Do not use backticks"},
+            {"role": "system", "content": "You are a helpful code review assistant. You will return the results in valid json."},
+            {"role": "system", "content": "You will not make arbitrary formatting changes. Only make changes if the style guide dictates them"},
             {"role": "user", "content": prompt}
         ],
         functions=[
@@ -93,11 +100,10 @@ def get_modified_code(code, debug_file_path):
         function_call={"name": "review_code"},
         max_tokens=2000,
         response_format={"type": "json_object"},
-        temperature=0.3
+        temperature=0.1
         )
 
         result = response.choices[0].message.function_call.arguments
-        print(f"result: {result}")
         if result:
             result = json.loads(result)
 
@@ -113,3 +119,7 @@ def get_modified_code(code, debug_file_path):
     except Exception as e:
         print(f"An error occurred in cleanup script: {e}")
         raise e
+    finally:
+        end = time.time()
+        elapsed = end - start
+        print(f"Elapsed time in seconds: {elapsed}")
