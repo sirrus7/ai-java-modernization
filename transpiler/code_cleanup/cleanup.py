@@ -12,6 +12,8 @@ GPT_35_TURBO = "gpt-3.5-turbo-1106"
 
 TARGET_MODEL = GPT_35_TURBO
 
+STRICT_JSON_FORMAT = True
+
 class CleanupReadFileException(Exception):
     def __init__(self, *args: object) -> None:
         super().__init__(*args)
@@ -99,7 +101,7 @@ def get_modified_code(code, debug_file_path):
         ],
         function_call={"name": "review_code"},
         max_tokens=2000,
-        response_format={"type": "json_object"},
+        response_format={"type": "json_object" if STRICT_JSON_FORMAT else "text"},
         temperature=0.1
         )
 
