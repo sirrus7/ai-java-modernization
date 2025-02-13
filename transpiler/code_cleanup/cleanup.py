@@ -4,6 +4,7 @@ import os
 from typing import List
 from code_cleanup.style_guide import STYLE_GUIDE
 import time
+import fnmatch
 
 GPT_4_TURBO = "gpt-4-turbo"
 GPT_4o = "gpt-4o"
@@ -36,8 +37,11 @@ def write_string_to_file(file_path, content):
         print(f"Successfully overwritten the file: {file_path}")
     except Exception as e:
         raise CleanupWriteFileException(f"Error writing to file: {e}") from e
+    
+def is_ignored(file_path, ignore_pattern):
+    return fnmatch.fnmatch(file_path, ignore_pattern)
 
-def apply_llm_to_dir(dir_path, dry_run, extensions: List[str]):
+def apply_llm_to_dir(dir_path: str, dry_run: bool, skip_pattern: str, extensions: List[str]):
     print(f"cleanup with llm directory: {dir_path}")
     for dirpath, _, filenames in os.walk(dir_path):
         for filename in filenames:
@@ -46,6 +50,9 @@ def apply_llm_to_dir(dir_path, dry_run, extensions: List[str]):
             if ext.lower() in extensions:  # adjust extension as needed
                 # print(f"traversing filepath: {filename}")
                 file_path = os.path.join(dirpath, filename)
+                if is_ignored(file_path, skip_pattern):
+                    print(f"skipping file path: {file_path}")
+                    continue
                 # print(f"cleaning up filepath: {file_path}")
                 file_str = read_file_as_string(file_path)
                 modified_code = get_modified_code(file_str, file_path)
