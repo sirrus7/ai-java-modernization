@@ -120,7 +120,7 @@ def get_modified_code(code, debug_file_path):
                 print(f"No modifications made. File path: {debug_file_path}")
                 return code
             elif result["status"] == "MODIFIED":
-                print(f"Modifications were necessary. File path: {debug_file_path}. Here is the updated code:")
+                print(f"Modifications were necessary. File path: {debug_file_path}")
                 return result.get("code", code)
 
         return code
