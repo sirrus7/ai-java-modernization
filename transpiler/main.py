@@ -50,9 +50,11 @@ app = typer.Typer()
 @app.command()
 def llm_cleanup(
     dir_path: str = typer.Option(..., help="Path to the code directory"),
+    dry_run: bool = typer.Option(False, "--dry-run", is_flag=True, help="Dry run only (no file modifications)")
 ):
     extensions = [".java"]
-    apply_llm_to_dir(dir_path, extensions=extensions)
+    print(f"Running cleanup with arguments - directory path: {dir_path}, dry-run: {dry_run}")
+    apply_llm_to_dir(dir_path, dry_run, extensions=extensions)
 
 @app.command()
 def parse_repo(
