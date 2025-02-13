@@ -29,7 +29,7 @@ def write_string_to_file(file_path, content):
     except Exception as e:
         raise CleanupWriteFileException(f"Error writing to file: {e}") from e
 
-def apply_llm_to_dir(dir_path, extensions: List[str]):
+def apply_llm_to_dir(dir_path, dry_run, extensions: List[str]):
     print(f"cleanup with llm directory: {dir_path}")
     for dirpath, _, filenames in os.walk(dir_path):
         for filename in filenames:
@@ -42,8 +42,11 @@ def apply_llm_to_dir(dir_path, extensions: List[str]):
                 file_str = read_file_as_string(file_path)
                 modified_code = get_modified_code(file_str)
                 if file_str != modified_code:
-                # print(f"writing modified code to filepath: {file_path}")
-                    write_string_to_file(file_path, modified_code)
+                    if dry_run:
+                        print(f"DRY_RUN - Modified filepath: {file_path}")
+                    else:
+                        print(f"Modified filepath: {file_path} overwriting file")
+                        write_string_to_file(file_path, modified_code)
 
 def get_modified_code(code):
 
