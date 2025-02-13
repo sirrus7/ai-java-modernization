@@ -55,7 +55,7 @@ class AuthorServiceTest {
         assertEquals(2, result.size());
         
         // Verify DTO conversion for first author
-        AuthorDTO firstDto = result.get(0);
+        AuthorDTO firstDto = result.getFirst();
         assertEquals(author1.getId(), firstDto.getId());
         assertEquals(author1.getName(), firstDto.getName());
         assertEquals(author1.getEmail(), firstDto.getEmail());
