@@ -67,7 +67,7 @@ class AuthorServiceDiffblueTest {
     // Assert
     verify(authorRepository).findAll();
     assertEquals(1, actualAllAuthors.size());
-    AuthorDTO getResult = actualAllAuthors.get(0);
+    AuthorDTO getResult = actualAllAuthors.getFirst();
     assertEquals("Name", getResult.getName());
     assertEquals("jane.doe@example.org", getResult.getEmail());
     assertEquals(1L, getResult.getId().longValue());
@@ -117,7 +117,7 @@ class AuthorServiceDiffblueTest {
     AuthorDTO getResult = actualAllAuthors.get(1);
     LocalDate toLocalDateResult = getResult.getCreatedAt().toLocalDate();
     assertEquals("1970-01-01", toLocalDateResult.toString());
-    AuthorDTO getResult2 = actualAllAuthors.get(0);
+    AuthorDTO getResult2 = actualAllAuthors.getFirst();
     assertEquals("42", getResult2.getName());
     assertEquals("Name", getResult.getName());
     assertEquals("jane.doe@example.org", getResult.getEmail());
