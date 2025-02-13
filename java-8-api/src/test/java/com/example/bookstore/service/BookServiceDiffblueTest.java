@@ -121,7 +121,7 @@ class BookServiceDiffblueTest {
     // Assert
     verify(bookRepository).findAll();
     assertEquals(2, actualAllBooks.size());
-    BookDTO getResult = actualAllBooks.get(0);
+    BookDTO getResult = actualAllBooks.getFirst();
     assertEquals("42", getResult.getIsbn());
     BookDTO getResult2 = actualAllBooks.get(1);
     assertEquals("Dr", getResult2.getTitle());
@@ -175,7 +175,7 @@ class BookServiceDiffblueTest {
     // Assert
     verify(bookRepository).findAll();
     assertEquals(1, actualAllBooks.size());
-    BookDTO getResult = actualAllBooks.get(0);
+    BookDTO getResult = actualAllBooks.getFirst();
     assertEquals("Dr", getResult.getTitle());
     assertEquals("Isbn", getResult.getIsbn());
     assertEquals(1, getResult.getPublicationYear().intValue());
