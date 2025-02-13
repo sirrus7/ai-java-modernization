@@ -2,6 +2,7 @@ STYLE_GUIDE = """
         1. Naming Conventions:
            - Classes: PascalCase (e.g., MyClass, DataProcessor).
            - Methods/Variables: camelCase (e.g., calculateTotal, userName).
+             Only refactor private method names and variables that aren't public
            - Constants: UPPERCASE_WITH_UNDERSCORES (e.g., MAX_SIZE).
 
         2. Indentation:
