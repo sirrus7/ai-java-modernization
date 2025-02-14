@@ -83,7 +83,7 @@ def get_modified_code(code, debug_file_path):
         response = client.chat.completions.create(model=TARGET_MODEL,
         messages=[
             {"role": "system", "content": "You are a helpful code review assistant. You will return the results in valid json."},
-            {"role": "system", "content": "You will not make arbitrary formatting changes. Only make changes if the style guide dictates them"},
+            {"role": "system", "content": "You will not make arbitrary formatting changes. Only make changes if the style guide dictates them. Do not make any breaking changes like re-naming public methods or changing their casing"},
             {"role": "user", "content": prompt}
         ],
         functions=[
