@@ -1,7 +1,8 @@
 STYLE_GUIDE = """
         1. Naming Conventions:
-           - Classes: PascalCase (e.g., MyClass, DataProcessor).
+           - Variables: camelCase (e.g., var mySpecialVariable = "foo").
            - Constants: UPPERCASE_WITH_UNDERSCORES (e.g., MAX_SIZE).
+           DO NOT CHANGE THE NAME OF ANY CLASS METHODS, ESPECIALLY NOT PUBLIC METHODS
 
         2. Indentation:
            - 4 spaces per indentation level.
