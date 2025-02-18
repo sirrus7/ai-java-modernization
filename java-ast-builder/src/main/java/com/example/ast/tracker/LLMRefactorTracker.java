@@ -192,10 +192,7 @@ public class LLMRefactorTracker {
             return;
         }
 
-        System.out.println("!!!!!!!!!!!! hello");
-
         for (File file : javaFiles) {
-            System.out.println("!!!!!!!!!!!! uh oh");
             // ✅ Convert to relative path from working directory
             String relativePath = workingDir.toPath().relativize(file.toPath()).toString();
             System.out.println("🔄 Processing: " + relativePath);
