@@ -33,38 +33,54 @@ public class LLMRefactorTracker {
         try {
             if (!workingDir.exists()) {
                 workingDir.mkdirs();
-                System.out.println("Created working directory: " + workingDir.getAbsolutePath());
+                System.out.println("✅ Created working directory: " + workingDir.getAbsolutePath());
             }
+    
+            Path workingDirPath = workingDir.toPath();
+            Path originalDirPath = originalDir.toPath();
+    
+            // Walk through all files in original directory **excluding `working_codebase/`**
+            Files.walk(originalDirPath)
+                    .filter(source -> {
+                        // 🚫 Exclude `working_codebase/` to prevent recursion
+                        if (source.startsWith(workingDirPath)) {
+                            System.err.println("❌ Skipping recursive self-copy: " + source);
+                            return false;
+                        }
 
-            // Walk through all files in the original directory
-            Files.walk(originalDir.toPath())
+
+                        // 🚫 Skip target directory (build artifacts)
+                        if (source.toString().contains("/target/")) {
+                            System.err.println("🚫 Skipping build directory: " + source);
+                            return false;
+                        }
+                        return true;
+                    })
                     .forEach(source -> {
-                        Path destination = workingDir.toPath().resolve(originalDir.toPath().relativize(source));
-
+                        Path destination = workingDirPath.resolve(originalDirPath.relativize(source));
+    
                         try {
                             if (Files.isDirectory(source)) {
-                                // Ensure directories are created before copying files
                                 Files.createDirectories(destination);
                             } else if (source.toString().endsWith(".java")) {
-                                // Copy Java files while preserving folder structure
                                 Files.copy(source, destination, StandardCopyOption.REPLACE_EXISTING);
-                                System.out.println("Copied: " + source + " -> " + destination);
+                                System.out.println("📄 Copied: " + source + " -> " + destination);
                             }
                         } catch (IOException e) {
-                            System.err.println("Error processing: " + source + " - " + e.getMessage());
+                            System.err.println("❌ Error processing: " + source + " - " + e.getMessage());
                         }
                     });
-
-            // Ensure diffs.json exists
+    
             if (!diffFile.exists()) {
                 Files.writeString(diffFile.toPath(), "{}", StandardOpenOption.CREATE);
-                System.out.println("Created empty diff file: " + diffFile.getAbsolutePath());
+                System.out.println("✅ Created empty diff file: " + diffFile.getAbsolutePath());
             }
-
+    
         } catch (IOException e) {
-            System.err.println("Error initializing working directory: " + e.getMessage());
+            System.err.println("❌ Error initializing working directory: " + e.getMessage());
         }
     }
+    
 
     /**
      * Loads the existing diff file to track changes over time.
@@ -90,7 +106,7 @@ public class LLMRefactorTracker {
         File modifiedFile = new File(workingDir, fileName);
 
         if (!originalFile.exists() || !modifiedFile.exists()) {
-            System.err.println("File missing: " + fileName);
+            System.err.println("File missing: " + fileName + " original : " + originalFile.getPath());
             return;
         }
 
@@ -176,18 +192,23 @@ public class LLMRefactorTracker {
             return;
         }
 
+        System.out.println("!!!!!!!!!!!! hello");
+
         for (File file : javaFiles) {
-            System.out.println("🔄 Processing: " + file.getName());
+            System.out.println("!!!!!!!!!!!! uh oh");
+            // ✅ Convert to relative path from working directory
+            String relativePath = workingDir.toPath().relativize(file.toPath()).toString();
+            System.out.println("🔄 Processing: " + relativePath);
 
             // Get accumulated changes to pass to LLM
             String contextForLLM = getCumulativeDiff();
-            System.out.println("📢 LLM context: " + contextForLLM);
+            // System.out.println("📢 LLM context: " + contextForLLM);
 
             // Track changes
             try {
-                trackFileChange(file.getName());
+                trackFileChange(relativePath);
             } catch (IOException e) {
-                System.err.println("❌ Error processing file: " + file.getName());
+                System.err.println("❌ Error processing file: " + file.getAbsolutePath());
                 e.printStackTrace();
             }
         }
