@@ -1,6 +1,12 @@
 package com.example.ast;
 
 import java.io.IOException;
+import java.io.File;
+import java.io.IOException;
+import java.util.Arrays;
+import java.util.List;
+
+import com.example.ast.LLMRefactorTracker;
 
 public class Main {
     public static void main(String[] args) {
@@ -22,33 +28,8 @@ public class Main {
             return;
         }
 
-        // Process files sequentially
-        String[] filesToProcess = {"FileA.java", "FileB.java", "FileC.java", "FileD.java"}; // Adjust as needed
+        // Track changes in directory
+        refactorTracker.TrackDirectory();
 
-        for (String file : filesToProcess) {
-            System.out.println("Processing: " + file);
-
-            // Get accumulated changes to pass to LLM
-            String contextForLLM = refactorTracker.getCumulativeDiff();
-
-            // Simulate LLM modifying the file (Replace this with actual LLM API call)
-            System.out.println("Sending to LLM with context: " + contextForLLM);
-            simulateLLMModification(workingDir, file);
-
-            // Track changes
-            try {
-                refactorTracker.trackFileChange(file);
-            } catch (IOException e) {
-                e.printStackTrace();
-            }
-        }
-    }
-
-    /**
-     * Simulates LLM modifying the file (Replace this with real API call).
-     */
-    private static void simulateLLMModification(String workingDir, String fileName) {
-        // In practice, you would call an LLM here and overwrite the file
-        System.out.println("LLM processing " + fileName + "...");
     }
 }

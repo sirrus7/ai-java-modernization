@@ -16,7 +16,12 @@ TARGET_MODEL = GPT_4_TURBO
 
 STRICT_JSON_FORMAT = True
 
-JAVA_DIFF_TOOL = "java-ast-transformer.jar"
+JAVA_DIFF_TOOL = os.path.abspath("../java-ast-builder/target/java-ast-transformer-1.0-SNAPSHOT.jar")
+print(f"Using Java AST Tool: {JAVA_DIFF_TOOL}")
+
+if not os.path.exists(JAVA_DIFF_TOOL):
+    raise FileNotFoundError(f"JAR file not found: {JAVA_DIFF_TOOL}")
+
 ORIGINAL_DIR = "original_codebase"
 WORKING_DIR = "working_codebase"
 DIFF_FILE = "diffs.json"
@@ -77,8 +82,8 @@ def apply_llm_to_dir(dir_path: str, dry_run: bool, skip_pattern: str, extensions
 
     print(f"Cleanup with LLM in directory: {dir_path}")
 
-    # Step 2️⃣: Process each file in the directory
-    for dirpath, _, filenames in os.walk(dir_path):
+    # Step 2️⃣: Process each file in the WORKING directory
+    for dirpath, _, filenames in os.walk(WORKING_DIR):
         for filename in filenames:
             _, ext = os.path.splitext(filename)
             if ext.lower() in extensions:
