@@ -110,3 +110,4 @@ nbdist/
 # Local settings (Python)
 .env
 .env.*
+*.tmp
