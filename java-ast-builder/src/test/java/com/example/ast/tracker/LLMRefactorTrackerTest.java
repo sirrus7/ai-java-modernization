@@ -9,12 +9,13 @@ import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Paths;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 class LLMRefactorTrackerTest {
     private static final String TEST_ORIGINAL_DIR = "src/test/resources";
-    private static final String TEST_WORKING_DIR = "src/test/temp_working_codebase";
+    private static final String TEST_WORKING_DIR = "src/test/.tmp/temp_working_codebase";
     private static final String TEST_DIFF_FILE = "src/test/temp_diffs.json";
     private static final String TEST_FILE_NAME = "TestClass.java";
 
@@ -50,6 +51,8 @@ class LLMRefactorTrackerTest {
                 }
             }
         """;
+        System.out.println("!!!!!!!" + workingFile.getAbsolutePath());
+        System.out.println("!!!!!!!" + modifiedContent);
         Files.writeString(workingFile.toPath(), modifiedContent);  // ✅ Modify the tracked copy
 
         // Track changes after modification
@@ -103,5 +106,31 @@ class LLMRefactorTrackerTest {
         if (file.exists()) {
             file.delete();
         }
+    }
+
+    @Test
+    void testGetJavaFiles() {
+        // 🔍 Ensure the function correctly finds all Java files
+        List<File> javaFiles = LLMRefactorTracker.GetJavaFiles(new File(TEST_WORKING_DIR));
+
+        assertNotNull(javaFiles, "Java file list should not be null");
+    
+        // 🔥 Debug: Print detected Java files
+        System.out.println("Detected Java Files:");
+        for (File file : javaFiles) {
+            System.out.println(file.getAbsolutePath()); // Print full path
+        }
+
+        assertEquals(7, javaFiles.size(), "Should find all 4 Java files in test resources");
+        
+
+        // Validate file names
+        assertTrue(javaFiles.stream().anyMatch(f -> f.getName().equals("TestClass.java")), "TestClass.java should be found");
+        assertTrue(javaFiles.stream().anyMatch(f -> f.getName().equals("TestClassB.java")), "TestClassB.java should be found");
+        assertTrue(javaFiles.stream().anyMatch(f -> f.getName().equals("TestClassC.java")), "TestClassC.java should be found");
+        assertTrue(javaFiles.stream().anyMatch(f -> f.getName().equals("TestClassD.java")), "TestClassD.java should be found");
+        assertTrue(javaFiles.stream().anyMatch(f -> f.getName().equals("TestClassE.java")), "TestClassE.java should be found");
+        assertTrue(javaFiles.stream().anyMatch(f -> f.getName().equals("TestClassF.java")), "TestClassF.java should be found");
+        assertTrue(javaFiles.stream().anyMatch(f -> f.getName().equals("TestClassG.java")), "TestClassG.java should be found");
     }
 }

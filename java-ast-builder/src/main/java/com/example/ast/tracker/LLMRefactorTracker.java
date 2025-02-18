@@ -9,6 +9,9 @@ import java.io.IOException;
 import java.nio.file.*;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Arrays;
+import java.util.ArrayList;
+import java.util.List;
 
 public class LLMRefactorTracker {
     private final File originalDir;
@@ -91,9 +94,17 @@ public class LLMRefactorTracker {
             return;
         }
 
+        // 🔍 Debug: Print file paths
+        System.out.println("🔄 Comparing original: " + originalFile.getAbsolutePath());
+        System.out.println("🔄 Against modified: " + modifiedFile.getAbsolutePath());
+
         // Extract ASTs for original and modified versions
         Map<String, String> originalAST = ASTExtractor.extractMethodSignatures(originalFile);
         Map<String, String> modifiedAST = ASTExtractor.extractMethodSignatures(modifiedFile);
+
+        // 🔍 Debug: Print extracted ASTs
+        System.out.println("📜 Original AST: " + originalAST);
+        System.out.println("📜 Modified AST: " + modifiedAST);
 
         // Detect changes
         JSONObject changes = ASTDiffGenerator.detectChanges(
@@ -109,9 +120,6 @@ public class LLMRefactorTracker {
         // Save updated cumulative diff
         ASTDiffGenerator.writeDiffToFile(cumulativeDiff, diffFile.getAbsolutePath());
 
-        // Overwrite original file with modified version for tracking
-        Files.copy(modifiedFile.toPath(), originalFile.toPath(), StandardCopyOption.REPLACE_EXISTING);
-
         System.out.println("Updated diff after processing: " + fileName);
     }
 
@@ -120,5 +128,68 @@ public class LLMRefactorTracker {
      */
     public String getCumulativeDiff() {
         return cumulativeDiff.toString(2);
+    }
+
+    public static ArrayList<File> GetJavaFiles(File dir) {
+        if (!dir.exists() || !dir.isDirectory()) {
+            System.err.println("❌ Invalid working directory: " + dir.getAbsolutePath());
+        }
+        ArrayList<File> javaFileList = new ArrayList<>();
+        getJavaFilesRecurse(dir, javaFileList);
+        return javaFileList;
+    }
+
+    /**
+     * Recursively collects all `.java` files in a directory.
+     *
+     * @param dir The root directory to search.
+     * @return A list of Java files.
+     */
+    private static void getJavaFilesRecurse(File dir, ArrayList<File> javaFileList) {
+        if (!dir.exists() || !dir.isDirectory()) {
+            System.err.println("❌ Invalid working directory: " + dir.getAbsolutePath());
+            return; // ✅ Avoid null processing
+        }
+    
+        // ✅ Ensure listFiles() is not null
+        File[] dirArray = dir.listFiles(File::isDirectory);
+        List<File> directories = (dirArray != null) ? Arrays.asList(dirArray) : List.of();
+    
+        File[] javaArray = dir.listFiles((d, name) -> name.endsWith(".java"));
+        List<File> javaFiles = (javaArray != null) ? Arrays.asList(javaArray) : List.of();
+    
+        // 🔄 Recursively scan directories
+        for (File innerDir : directories) {
+            getJavaFilesRecurse(innerDir, javaFileList);
+        }
+    
+        // ➕ Add Java files
+        javaFileList.addAll(javaFiles);
+    }
+
+    public void TrackDirectory() {
+        // 🔍 Get all Java files dynamically from the working directory
+        ArrayList<File> javaFiles = LLMRefactorTracker.GetJavaFiles(workingDir);
+
+        if (javaFiles.isEmpty()) {
+            System.out.println("⚠️ No Java files found in: " + workingDir);
+            return;
+        }
+
+        for (File file : javaFiles) {
+            System.out.println("🔄 Processing: " + file.getName());
+
+            // Get accumulated changes to pass to LLM
+            String contextForLLM = getCumulativeDiff();
+            System.out.println("📢 LLM context: " + contextForLLM);
+
+            // Track changes
+            try {
+                trackFileChange(file.getName());
+            } catch (IOException e) {
+                System.err.println("❌ Error processing file: " + file.getName());
+                e.printStackTrace();
+            }
+        }
     }
 }
