@@ -28,8 +28,6 @@ public class Main {
             return;
         }
 
-        System.out.println("excuse me");
-
         // Track changes in directory
         refactorTracker.TrackDirectory();
 
