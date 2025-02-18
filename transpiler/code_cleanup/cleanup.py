@@ -112,6 +112,11 @@ def apply_llm_to_dir(dir_path: str, dry_run: bool, skip_pattern: str, extensions
                     # Track changes in the Java AST diff tool
                     subprocess.run(["java", "-jar", JAVA_DIFF_TOOL, ORIGINAL_DIR, WORKING_DIR, DIFF_FILE], check=True)
 
+    # Step 3️⃣: Sync modified files back to original directory
+    print("🔄 Syncing changed files back to the original directory...")
+    sync_changed_files_back(ORIGINAL_DIR, WORKING_DIR)
+    print("✅ All changes synced successfully!")
+
 def get_modified_code(code, debug_file_path, cumulative_diff):
     """Sends code and cumulative diffs to LLM for cleanup."""
     start = time.time()
@@ -199,3 +204,51 @@ def get_cumulative_diff():
     except subprocess.CalledProcessError as e:
         print(f"Error running Java AST diff tool: {e}")
         return "{}"
+
+def sync_changed_files_back(original_dir, working_dir):
+    """
+    Identifies modified files between original and working directories and copies only changed files back.
+    """
+
+    # Ensure paths are absolute
+    original_dir = os.path.abspath(original_dir)
+    working_dir = os.path.abspath(working_dir)
+
+    src_main_java = os.path.join(original_dir, "src/main/java")
+    working_main_java = os.path.join(working_dir, "src/main/java")
+
+    # Ensure directories exist
+    if not os.path.exists(src_main_java) or not os.path.exists(working_main_java):
+        print(f"❌ Error: One or both directories do not exist:\nOriginal: {src_main_java}\nWorking: {working_main_java}")
+        return
+
+    print(f"🔍 Comparing changes between:\nOriginal: {src_main_java}\nWorking: {working_main_java}")
+
+    try:
+        # Step 1: Find changed files using git diff
+        result = subprocess.run(
+            ["git", "diff", "--name-only", "--no-index", src_main_java, working_main_java],
+            capture_output=True,
+            text=True,
+            check=False
+        )
+
+        changed_files = result.stdout.strip().split("\n")
+
+        if not changed_files or changed_files == ['']:
+            print("✅ No changes detected. Everything is up to date.")
+            return
+
+        print(f"📋 Found {len(changed_files)} modified files.")
+
+        # Step 2: Sync only changed files back using rsync
+        print("🚀 Copying changed files back to original directory...")
+        subprocess.run(
+            ["rsync", "-av", "--checksum", f"{working_main_java}/", f"{src_main_java}/"],
+            check=True
+        )
+
+        print("✅ Successfully synced changed files back to the original directory.")
+
+    except subprocess.CalledProcessError as e:
+        print(f"❌ Error running subprocess: {e}")
