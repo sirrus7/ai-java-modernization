@@ -5,6 +5,7 @@ from typing import List
 from code_cleanup.style_guide import STYLE_GUIDE
 import time
 import fnmatch
+import subprocess
 
 GPT_4_TURBO = "gpt-4-turbo"
 GPT_4o = "gpt-4o"
@@ -14,6 +15,11 @@ GPT_35_TURBO = "gpt-3.5-turbo-1106"
 TARGET_MODEL = GPT_4_TURBO
 
 STRICT_JSON_FORMAT = True
+
+JAVA_DIFF_TOOL = "java-ast-transformer.jar"
+ORIGINAL_DIR = "original_codebase"
+WORKING_DIR = "working_codebase"
+DIFF_FILE = "diffs.json"
 
 class CleanupReadFileException(Exception):
     def __init__(self, *args: object) -> None:
@@ -42,35 +48,78 @@ def is_ignored(file_path, ignore_pattern):
     return fnmatch.fnmatch(file_path, ignore_pattern)
 
 def apply_llm_to_dir(dir_path: str, dry_run: bool, skip_pattern: str, extensions: List[str]):
-    print(f"cleanup with llm directory: {dir_path}")
+    """
+    Cleans up Java code in the specified directory using an LLM, while ensuring consistency 
+    across refactored files with the Java AST tracking tool.
+    
+    :param dir_path: Root of the source directory.
+    :param dry_run: If True, does not overwrite files.
+    :param skip_pattern: Pattern to ignore specific files.
+    :param extensions: List of file extensions to process.
+    """
+    global ORIGINAL_DIR, WORKING_DIR, DIFF_FILE
+    ORIGINAL_DIR = dir_path  # Use provided directory as the source
+    WORKING_DIR = os.path.join(dir_path, "working_codebase")
+    DIFF_FILE = os.path.join(dir_path, "diffs.json")
+
+    print(f"Initializing Java AST Diff Tool for directory: {ORIGINAL_DIR}")
+
+    # Step 1️⃣: Initialize Java AST Tool
+    try:
+        subprocess.run(
+            ["java", "-jar", JAVA_DIFF_TOOL, ORIGINAL_DIR, WORKING_DIR, DIFF_FILE, "--init"],
+            check=True
+        )
+        print("✅ Java AST tool initialized successfully.")
+    except subprocess.CalledProcessError as e:
+        print(f"❌ Error initializing Java AST tool: {e}")
+        return
+
+    print(f"Cleanup with LLM in directory: {dir_path}")
+
+    # Step 2️⃣: Process each file in the directory
     for dirpath, _, filenames in os.walk(dir_path):
         for filename in filenames:
             _, ext = os.path.splitext(filename)
-            # print(f"examining filepath: {filename} with ext: {ext} for cleanup")
-            if ext.lower() in extensions:  # adjust extension as needed
-                # print(f"traversing filepath: {filename}")
+            if ext.lower() in extensions:
                 file_path = os.path.join(dirpath, filename)
                 if is_ignored(file_path, skip_pattern):
-                    print(f"skipping file path: {file_path}")
+                    print(f"Skipping file: {file_path}")
                     continue
-                # print(f"cleaning up filepath: {file_path}")
+
+                # Read file content
                 file_str = read_file_as_string(file_path)
-                modified_code = get_modified_code(file_str, file_path)
+
+                # Get the latest cumulative diff
+                cumulative_diff = get_cumulative_diff()
+
+                # Pass the diff as context to the LLM
+                modified_code = get_modified_code(file_str, file_path, cumulative_diff)
+
+                # If changes were made, overwrite the file
                 if file_str != modified_code:
                     if dry_run:
-                        print(f"DRY_RUN - Modified filepath: {file_path}")
+                        print(f"DRY_RUN - Modified file: {file_path}")
                     else:
-                        print(f"Modified filepath: {file_path} overwriting file")
+                        print(f"Modified file: {file_path}, overwriting file")
                         write_string_to_file(file_path, modified_code)
 
-def get_modified_code(code, debug_file_path):
+                    # Track changes in the Java AST diff tool
+                    subprocess.run(["java", "-jar", JAVA_DIFF_TOOL, ORIGINAL_DIR, WORKING_DIR, DIFF_FILE], check=True)
 
+def get_modified_code(code, debug_file_path, cumulative_diff):
+    """Sends code and cumulative diffs to LLM for cleanup."""
     start = time.time()
 
     prompt = f"""
     You are a code review assistant. Your task is to ensure the provided code complies with the following style guide:
 
     {STYLE_GUIDE}
+
+    Additionally, ensure that any changes remain **consistent** with previous modifications as per the following diff:
+
+    **Cumulative Diff**:
+    {cumulative_diff}
 
     Review the code below and return the result using the specified function schema.
 
@@ -80,36 +129,31 @@ def get_modified_code(code, debug_file_path):
 
     try:
         client = OpenAI(api_key=os.environ.get("OPENAI_API_KEY"))
-        response = client.chat.completions.create(model=TARGET_MODEL,
-        messages=[
-            {"role": "system", "content": "You are a helpful code review assistant. You will return the results in valid json."},
-            {"role": "system", "content": "You will not make arbitrary formatting changes. Only make changes if the style guide dictates them. Do not make any breaking changes like re-naming public methods or changing their casing"},
-            {"role": "user", "content": prompt}
-        ],
-        functions=[
-            {
-                "name": "review_code",
-                "description": "Review code for style guide compliance and suggest modifications if needed.",
-                "parameters": {
-                    "type": "object",
-                    "properties": {
-                        "status": {
-                            "type": "string",
-                            "enum": ["NO CHANGES NEEDED", "MODIFIED"]
+        response = client.chat.completions.create(
+            model=TARGET_MODEL,
+            messages=[
+                {"role": "system", "content": "You are a helpful code review assistant. You will return the results in valid JSON."},
+                {"role": "system", "content": "You will not make arbitrary formatting changes. Only make changes if the style guide dictates them. Do not make any breaking changes like renaming public methods or changing their casing."},
+                {"role": "user", "content": prompt}
+            ],
+            functions=[
+                {
+                    "name": "review_code",
+                    "description": "Review code for style guide compliance and suggest modifications if needed.",
+                    "parameters": {
+                        "type": "object",
+                        "properties": {
+                            "status": {"type": "string", "enum": ["NO CHANGES NEEDED", "MODIFIED"]},
+                            "code": {"type": "string", "description": "The modified code if changes are needed."}
                         },
-                        "code": {
-                            "type": "string",
-                            "description": "The modified code if changes are needed."
-                        }
+                        "required": ["status"]
                     },
-                    "required": ["status"]
-                },
-            }
-        ],
-        function_call={"name": "review_code"},
-        max_tokens=2000,
-        response_format={"type": "json_object" if STRICT_JSON_FORMAT else "text"},
-        temperature=0.1
+                }
+            ],
+            function_call={"name": "review_code"},
+            max_tokens=2000,
+            response_format={"type": "json_object" if STRICT_JSON_FORMAT else "text"},
+            temperature=0.1
         )
 
         result = response.choices[0].message.function_call.arguments
@@ -130,5 +174,23 @@ def get_modified_code(code, debug_file_path):
         raise e
     finally:
         end = time.time()
-        elapsed = end - start
-        print(f"Elapsed time in seconds: {elapsed}")
+        print(f"Elapsed time in seconds: {end - start}")
+
+def get_cumulative_diff():
+    """Calls the Java AST diffing tool and returns the latest cumulative diff."""
+    try:
+        result = subprocess.run(
+            ["java", "-jar", JAVA_DIFF_TOOL, ORIGINAL_DIR, WORKING_DIR, DIFF_FILE],
+            capture_output=True, text=True, check=True
+        )
+        print(f"Java AST diff tool output: {result.stdout}")
+        
+        # Read the latest diff from the diff file
+        if os.path.exists(DIFF_FILE):
+            with open(DIFF_FILE, "r", encoding="utf-8") as file:
+                return file.read()
+        else:
+            return "{}"  # Return empty JSON if no diff exists
+    except subprocess.CalledProcessError as e:
+        print(f"Error running Java AST diff tool: {e}")
+        return "{}"
