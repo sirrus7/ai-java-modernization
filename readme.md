@@ -1,139 +1,44 @@
-# ANTLR Code Translation Framework
+# Java Modernization Pipeline
+This proof of concept repository demonstrates a pipeline of tools and techniques to upgrade a java 8 api to java 21.
+The pipeline comprises three phases
+1) Test Generation using AI
+2) Upgrade dependencies, deprecated methods, and APIs using open rewrite
+3) Apply modern code guidelines using a AI language model
 
-We can utilize ANTLR to parse java 8 source code, convert to an intermediary representation, and ultimately translate the IR into a target language.
+## API
+The reference API here is completely arbitrary, and is relatively small in scope. It utilizes the Springboot framework.
+It contains three controllers, Authors, Books, and OldJava. There are services backing each controller, and there are repositories which handle persisting state to a postgres database. The database is somewhat irrelevant, but the database drivers that the application uses are relevant as they can be tested. 
 
-## Process Flow
-1. CST generation via ANTLR
-2. CST to AST transformation
-3. Pattern-based translation
-4. Testing/validation 
-5. LLM style enforcement
+It utilizes maven for build tooling, but the pipeline can be adapted for Gradle as well. 
+The API is implemented with about 20 source classes, and some of the classes intentionally use deprecated java 8 paradigms, APIs and methods. As well, the initial version of Springboot and Lombok are deprecated. 
 
-### 1. CST Generation
-1. We generate a parser using an ANTLR java 8 grammar from ANTLR's grammars-v4 repository.
-2. We parse the source code of a target repository, walking from the root to leaf of the directory.
-3. For each file, ANTLR generates a CST and we combine these to form the CST for the entire java repository
+## Test Generation
+### Diffblue
+We use a tool called diffblue to generate nearly full unit test coverage for the API, prior to modifiying or modernizing any of the source code. Diffblue is proprietary, and while not inexpensive, is powerful. It utilizes reinforcement learning trained models to generate test code which is valid, executable, and covers the code almost entirely. Under the hood, it processes the java source code and builds an abstract syntax tree to determine control flow and dependencies. 
 
-### 2. CST to AST Transformation
-1. We implement a visitation algorithm to visit each of the nodes in the CST and convert them to abstract nodes for an AST - we remove language specific context but retain constructs and concepts shared between both
-2. We store the AST
+It is capable of mocking dependencies, detecting branching code paths, and stubbing unmockable classes or functions. In our proof of concept it achieved >= 90% test coverage. 
 
-### 3. Pattern based translation
-1. We create a mapping from AST node to target language CST node
-2. This is where most of the effort lies. 
-3. We walk the AST, and generate a CST from it.
-4. We render source code from the target language CST.
+Diffblue's CLI tool is called `dcover`
+`dcover` receives a root directory and scans the rest of the project, generating test classes as it explores. 
 
-### 4. We run tests
-1. We will need to generate tests to cover, at least, the entrypoints to public methods
-2. We will run these tests (including compilation) post translation to ensure concreteness, validity, and functionality is in parity to pre-migration code. 
+# Upgrade
+### OpenRewrite
+OpenRewrite is a library designed to make deterministic changes to java projects using heuristics to match concrete rules. It does not use AI. OpenRewrite utilizes a series of recipes which are executed in serial. These recipes may be composed and layered so that changes are incremental. It is also straightforward to write a custom recipe which can be employed by open rewrite. 
+OpenRewrite offers Maven and Gradle plugins, and in this proof of concept is triggered by maven's cli.  
 
-### 5. We run generated source code through LLM
-1. We prompt the text generation with a code style guide.
-2. We run the tests again to ensure concreteness, validity, and functionality.
+Recipes and configuration are managed in a `rewrite.yml`. The tool also features a dryRun flag which will declare which files have been matched by upgrade rules and which recipes apply. 
 
+Upon running the rewrite tool the recipes will be applied to the source code.
 
-## Java 8 Grammar Example
-```antlr
-// Based on grammar-v4/Java8.g4
-grammar Java8;
+It is expected that as new repositories are encountered, recipes will have to modified or created to be compatible with the superset of repositories and projects. The goal is that the rewrite config will eventually converge upon a configuration which causes generated tests to pass, post upgrade. 
 
-compilationUnit
-    : packageDeclaration? importDeclaration* typeDeclaration* EOF
-    ;
+In this proof of concept, the recipe configuration was limited, and as a result executing tests post upgrade detecting 4 breaking failures caused by a change to springboot's default content response type (json to xml). It is important to note that the generated tests caught this. The mitigation is to create a new recipe or utilize an existing recipe to handle the migration to the correct decorators. 
 
-packageDeclaration
-    : packageModifier* 'package' Identifier ('.' Identifier)* ';'
-    ;
+# Code Modernization
+We use a large language model (LLM) and a set of code rules to cleanup and refactor the code. In order to provide the LLM with sufficient context for refactoring an entire project, we generate an AST representation of the source code, and as the LLM modifies source code file by file we track changes to the AST and pass those to the LLM. Currently, the AST is overly simple, but it was enough to track method name changes for the scope of the code rules. 
 
-importDeclaration 
-    : 'import' 'static'? Identifier ('.' Identifier)* ('.' '*')? ';'
-    ;
+A script handles running the AST generator and diff tracking which is a custom built java tool. It also handles loading source files, and generating the composite prompt of AST, source code, and style guide, passing this to the LLM, and storing the modified files to a temporary directory. The LLM is given instructions to return a structured response which allows the script to deterministically overwrite only source code files which have changed. The overwriting happens at the end of the moderization process. 
 
-typeDeclaration
-    : classDeclaration
-    | interfaceDeclaration 
-    | ';'
-    ;
-```
+Tests are re-run post LLM changes, and it is notable that any changes to the source code will need to be reflected in tests. The handling of test modification should be considered thoughtfully, so that modifications to the tests do not compromise confidence in their results as indicators of success. 
 
-## Components
-
-### AST Processing Example
-```java
-public class TranslationVisitor extends Java8BaseVisitor<String> {
-    @Override 
-    public String visitCompilationUnit(Java8Parser.CompilationUnitContext ctx) {
-        ASTNode root = convertToAST(ctx);
-        return translateAST(root); 
-    }
-}
-```
-
-### LLM Style Modification Example Pipeline
-1. Compile generated code
-2. Run test suite
-3. LLM Review with style guide
-4. Run test suite again
-```python
-def style_check(code: str, style_guide: str) -> str:
-    prompt = f"Style Guide:\n{style_guide}\n\nCode:\n{code}"
-    return llm.generate(prompt)
-```
-
-### Translation Example
-Input (Java 8)
-```java
-public class DataProcessor {
-    private final List<CompletableFuture<Integer>> tasks = new ArrayList<>();
-    private final ExecutorService executor = Executors.newFixedThreadPool(4);
-
-    public Optional<Integer> processData(List<String> inputs) {
-        try {
-            for (String input : inputs) {
-                tasks.add(CompletableFuture.supplyAsync(() -> {
-                    try {
-                        return Integer.parseInt(input.trim());
-                    } catch (NumberFormatException e) {
-                        return 0;
-                    }
-                }, executor));
-            }
-
-            List<Integer> results = tasks.stream()
-                .map(CompletableFuture::join)
-                .collect(Collectors.toList());
-
-            return results.stream()
-                .reduce((a, b) -> a + b);
-                
-        } finally {
-            executor.shutdown();
-        }
-    }
-}
-```
-
-Output (Java 22 Post-LLM):
-```java
-public final class DataProcessor {
-    public Optional<Integer> processData(List<String> inputs) {
-        try (var executor = Executors.newVirtualThreadPerTaskExecutor()) {
-            var results = inputs.stream()
-                .map(input -> {
-                    return CompletableFuture.supplyAsync(
-                        () -> STR."\{input.strip()}"
-                            .transform(Integer::parseInt)
-                            .catch(NumberFormatException.class, e -> 0),
-                        executor
-                    );
-                })
-                .toList();
-
-            return results.parallelStream()
-                .map(CompletableFuture::join)
-                .reduce(Integer::sum);
-        }
-    }
-}
-```
+# Pipeline Overview
