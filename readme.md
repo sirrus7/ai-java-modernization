@@ -42,3 +42,8 @@ A script handles running the AST generator and diff tracking which is a custom b
 Tests are re-run post LLM changes, and it is notable that any changes to the source code will need to be reflected in tests. The handling of test modification should be considered thoughtfully, so that modifications to the tests do not compromise confidence in their results as indicators of success. 
 
 # Pipeline Overview
+![Pipeline Diagram](readme_resources/modernization_pipeline.drawio.png)
+
+# Integration into CI/CD
+### Iterative Development
+
