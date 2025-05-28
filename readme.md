@@ -5,6 +5,26 @@ The pipeline comprises three phases
 2) Upgrade dependencies, deprecated methods, and APIs using open rewrite
 3) Apply modern code guidelines using a AI language model
 
+## DIFF BLUE QUICKSTART
+0. Ensure you have a diffblue product key and you've set that in your `.env.sh`
+To do this, copy the `env.template.sh` template file into `.env.sh` and set the `DIFFBLUE_LICENSE_KEY` env variable to your key.
+Any file with prefixed with `.env` or ending in `.env` is gitignored, but confirm that you do not commit this to source control.
+
+1. Make the variable available to your shell environment by running `source .env.sh`
+2. Check that your env is setup correctly for diffblue
+```bash
+bash scripts/run_diffblue.sh --working-dir path/to/your/java/project/root
+```
+
+If the env setup detects issues, it will inform you. Likely culprits are an invalid java_home pointing to an unsupported java version.
+Supported java versions are 8,11, 17, 20, 21
+
+3. Generate tests and coverage, add the `--commit` flag
+```bash
+bash scripts/run_diffblue.sh --working-dir path/to/your/java/project/root --commit
+```
+
+
 ## API
 The reference API here is completely arbitrary, and is relatively small in scope. It utilizes the Springboot framework.
 It contains three controllers, Authors, Books, and OldJava. There are services backing each controller, and there are repositories which handle persisting state to a postgres database. The database is somewhat irrelevant, but the database drivers that the application uses are relevant as they can be tested. 
