@@ -11,7 +11,7 @@ To do this, copy the `env.template.sh` template file into `.env.sh` and set the 
 Any file with prefixed with `.env` or ending in `.env` is gitignored, but confirm that you do not commit this to source control.
 
 1. Make the variable available to your shell environment by running `source .env.sh`
-2. Check that your env is setup correctly for diffblue
+2. Check that your env is setup correctly for diffblue. You can point this script at any java project on your local machine
 ```bash
 bash scripts/run_diffblue.sh --working-dir path/to/your/java/project/root
 ```
