@@ -24,6 +24,19 @@ Supported java versions are 8,11, 17, 20, 21
 bash scripts/run_diffblue.sh --working-dir path/to/your/java/project/root --commit
 ```
 
+## OPEN REWRITE QUICKSTART
+Note: Open Rewrite takes a while to run under certain project conditions. Don't fret if you've been waiting up to five minutes
+0. Ensure you are in the root of this repository
+1. Grab the target project path and execute a dry run. You can point this at any maven project with a pom.xml
+```bash
+bash scripts/run_openrewrite.sh --working-dir $PATH/TO/YOUR/PROJECT
+```
+2. If the dry run executes succesfully, and you'd like to RUN the changes
+```bash
+bash scripts/run_openrewrite.sh --working-dir $PATH/TO/YOUR/PROJECT --commit
+```
+3. Evaluate the changes in git, and commit them if they look good
+
 
 ## API
 The reference API here is completely arbitrary, and is relatively small in scope. It utilizes the Springboot framework.

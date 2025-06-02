@@ -64,16 +64,22 @@ cp ./scripts/config/rewrite.yml $WORKING_DIR/rewrite.yml
 # Maven must be run from project base
 cd $WORKING_DIR
 
+TIMESTRING=$(date +%M_%d_%Y-%H_%m_%S)
+LOG_PREFIX=openrewrite_log_${TIMESTRING}
 # Kick off a dry run
 mvn -U org.openrewrite.maven:rewrite-maven-plugin:dryRun \
-  -Drewrite.activeRecipes=dash.rewrite.spring.boot.upgrade_21
+  -Drewrite.recipeArtifactCoordinates=org.openrewrite.recipe:rewrite-migrate-java:RELEASE,org.openrewrite.recipe:rewrite-java-security:RELEASE,org.openrewrite.recipe:rewrite-spring:RELEASE \
+  -Drewrite.activeRecipes=dash.rewrite.spring.boot.upgrade_21 \
+  2>&1 | tee ${LOG_PREFIX}.dryrun.txt
 
 echo "Commit to upgrade: $COMMIT"
 
 if [ "$COMMIT" = true ]; then
     echo "Running upgrade ..."
-    mvn -U org.openrewrite.maven:rewrite-maven-plugin:run \
-      -Drewrite.activeRecipes=dash.rewrite.spring.boot.upgrade_21
+mvn -U org.openrewrite.maven:rewrite-maven-plugin:run \
+  -Drewrite.recipeArtifactCoordinates=org.openrewrite.recipe:rewrite-migrate-java:RELEASE,org.openrewrite.recipe:rewrite-java-security:RELEASE,org.openrewrite.recipe:rewrite-spring:RELEASE \
+  -Drewrite.activeRecipes=dash.rewrite.spring.boot.upgrade_21 \
+  2>&1 | tee ${LOG_PREFIX}.commit.txt
 else
     echo "Dry run mode: skipping upgrade"
 fi
