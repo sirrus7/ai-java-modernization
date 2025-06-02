@@ -2,19 +2,8 @@ type: specs.openrewrite.org/v1beta/recipe
 name: dash.rewrite.spring.boot.upgrade_21
 recipeList:
   - org.openrewrite.java.dependencies.DependencyVulnerabilityCheck
+  - org.openrewrite.java.migrate.UpgradeToJava21
   - org.openrewrite.java.spring.boot3.UpgradeSpringBoot_3_1
-  - org.openrewrite.java.migrate.UpgradeToJava17
-  - org.openrewrite.java.migrate.UpgradeBuildToJava21
-  - org.openrewrite.java.migrate.RemoveIllegalSemicolons
-  - org.openrewrite.java.migrate.lang.ThreadStopUnsupported
-  - org.openrewrite.java.migrate.net.URLConstructorToURICreate
-  - org.openrewrite.java.migrate.util.SequencedCollection
-  - org.openrewrite.java.migrate.util.UseLocaleOf
-  - org.openrewrite.staticanalysis.ReplaceDeprecatedRuntimeExecMethods
-  - org.openrewrite.github.SetupJavaUpgradeJavaVersion
-  - org.openrewrite.java.migrate.UpgradePluginsForJava21
-  - org.openrewrite.java.migrate.DeleteDeprecatedFinalize
-  - org.openrewrite.java.migrate.RemovedSubjectMethods
   - org.openrewrite.maven.UpgradeDependencyVersion:
       groupId: com.tmobile.ftl
       artifactId: tmo-dash-logging-lib
