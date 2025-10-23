@@ -1,0 +1,3 @@
+[submodule "springboot-java8"]
+	path = springboot-java8
+	url = https://github.com/sirrus7/springboot-java8-demo.git
