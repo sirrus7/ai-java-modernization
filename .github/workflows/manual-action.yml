@@ -23,6 +23,14 @@ jobs:
       with:
         distribution: 'temurin'
         java-version: '11'
+        cache: 'maven'
+
+    - name: Install Maven
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y maven
+        mvn --version
+        echo "Maven installation completed"
 
     - name: Make script executable
       run: chmod +x scripts/manual-action.sh

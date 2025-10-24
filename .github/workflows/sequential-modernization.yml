@@ -52,7 +52,14 @@ jobs:
           java-version: ${{ inputs.java_target_version }}
           cache: 'maven'
           cache-dependency-path: 'springboot-java8/pom.xml'
-          
+
+      # - name: Install Maven
+      #   run: |
+      #     sudo apt-get update
+      #     sudo apt-get install -y maven
+      #     mvn --version
+      #     echo "Maven installation completed"
+
       # Stage 1: Install DiffBlue and generate tests
       - name: Install DiffBlue Cover CLI
         run: |
@@ -64,6 +71,7 @@ jobs:
           echo "$HOME/diffblue-cli" >> $GITHUB_PATH
           
       - name: Configure DiffBlue
+        working-directory: ./springboot-java8
         env:
           DIFFBLUE_ACCESS_KEY: ${{ secrets.DIFFBLUE_ACCESS_KEY }}
         run: |
@@ -73,9 +81,10 @@ jobs:
         continue-on-error: true
         working-directory: ./springboot-java8
         run: |
-          dcover create
+          dcover create --preflight
 
       - name: Fix build issues with DiffBlue
+        working-directory: ./springboot-java8
         env:
           DIFFBLUE_ACCESS_KEY: ${{ secrets.DIFFBLUE_ACCESS_KEY }}
         run: |
