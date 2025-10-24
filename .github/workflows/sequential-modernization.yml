@@ -67,7 +67,7 @@ jobs:
         env:
           DIFFBLUE_ACCESS_KEY: ${{ secrets.DIFFBLUE_ACCESS_KEY }}
         run: |
-          dcover activate --key $DIFFBLUE_ACCESS_KEY
+          dcover activate $DIFFBLUE_ACCESS_KEY
           
       - name: Run DiffBlue Cover
         working-directory: ./springboot-java8
