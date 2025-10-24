@@ -39,6 +39,15 @@ jobs:
           git fetch origin
           git checkout ${{ inputs.submodule_branch }}
           git pull origin ${{ inputs.submodule_branch }}
+
+      # Stage 1: Generate baseline tests on Java 8
+      - name: Setup Java 8 for baseline tests
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '8'
+          cache: 'maven'
+          cache-dependency-path: 'springboot-java8/pom.xml'
           
       - name: Configure git for submodule
         run: |
@@ -46,14 +55,6 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git checkout -b auto-modernize-java${{ inputs.java_target_version }}-${{ github.run_number }}
-          
-      - name: Setup Java
-        uses: actions/setup-java@v4
-        with:
-          distribution: 'temurin'
-          java-version: ${{ inputs.java_target_version }}
-          cache: 'maven'
-          cache-dependency-path: 'springboot-java8/pom.xml'
 
       # - name: Install Maven
       #   run: |
@@ -61,6 +62,12 @@ jobs:
       #     sudo apt-get install -y maven
       #     mvn --version
       #     echo "Maven installation completed"
+
+      - name: Make Maven wrapper executable
+        working-directory: ./springboot-java8
+        run: |
+          chmod +x ./mvnw
+          ./mvnw --version
 
       # Stage 1: Install DiffBlue and generate tests
       - name: Install DiffBlue Cover CLI
