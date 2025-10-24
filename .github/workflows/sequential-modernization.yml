@@ -56,8 +56,12 @@ jobs:
       # Stage 1: Install DiffBlue and generate tests
       - name: Install DiffBlue Cover CLI
         run: |
-          curl -sSL https://release.diffblue.com/x86_64/dcover-cli.sh | sh
-          echo "$HOME/.diffblue/bin" >> $GITHUB_PATH
+          mkdir -p ~/diffblue-cli
+          cd ~/diffblue-cli
+          curl -sSL https://release.diffblue.com/cli/latest -o diffblue-cover.zip
+          unzip -q diffblue-cover.zip
+          rm diffblue-cover.zip
+          echo "$HOME/diffblue-cli" >> $GITHUB_PATH
           
       - name: Configure DiffBlue
         env:
