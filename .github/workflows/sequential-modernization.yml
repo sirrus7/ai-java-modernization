@@ -68,6 +68,18 @@ jobs:
           DIFFBLUE_ACCESS_KEY: ${{ secrets.DIFFBLUE_ACCESS_KEY }}
         run: |
           dcover activate $DIFFBLUE_ACCESS_KEY
+
+      - name: Run DiffBlue Cover
+        continue-on-error: true
+        working-directory: ./springboot-java8
+        run: |
+          dcover create
+
+      - name: Fix build issues with DiffBlue
+        env:
+          DIFFBLUE_ACCESS_KEY: ${{ secrets.DIFFBLUE_ACCESS_KEY }}
+        run: |
+          dcover fix-build
           
       - name: Run DiffBlue Cover
         working-directory: ./springboot-java8
