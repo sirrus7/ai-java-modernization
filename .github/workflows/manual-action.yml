@@ -4,15 +4,6 @@ name: Manual Action
 on:
   workflow_dispatch:
     inputs:
-      environment:
-        description: 'Environment to run against'
-        required: false
-        default: 'development'
-        type: choice
-        options:
-        - development
-        - staging
-        - production
       verbose:
         description: 'Enable verbose logging'
         required: false
@@ -39,11 +30,9 @@ jobs:
     - name: Run manual action script
       run: ./scripts/manual-action.sh
       env:
-        ENVIRONMENT: ${{ inputs.environment }}
         VERBOSE: ${{ inputs.verbose }}
 
     - name: Display completion message
       run: |
         echo "✅ Manual action completed successfully!"
-        echo "Environment: ${{ inputs.environment }}"
         echo "Verbose mode: ${{ inputs.verbose }}"

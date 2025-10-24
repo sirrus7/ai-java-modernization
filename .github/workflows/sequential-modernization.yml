@@ -1,0 +1,149 @@
+name: Sequential Modernization
+
+# This workflow runs modernization scripts and tests sequentially
+on:
+  workflow_dispatch:
+    inputs:
+      commit_changes:
+        description: 'Commit changes (otherwise run in dry-run mode)'
+        required: false
+        default: false
+        type: boolean
+      verbose:
+        description: 'Enable verbose logging'
+        required: false
+        default: false
+        type: boolean
+
+jobs:
+  sequential-modernization:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
+      with:
+        submodules: recursive
+
+    - name: Set up Java
+      uses: actions/setup-java@v4
+      with:
+        distribution: 'temurin'
+        java-version: '11'
+
+    - name: Make scripts executable
+      run: |
+        chmod +x scripts/run_diffblue.sh
+        chmod +x scripts/run_openrewrite.sh
+
+    - name: Step 1 - Run DiffBlue Test Generation
+      id: diffblue
+      continue-on-error: true
+      run: |
+        echo "🚀 Starting DiffBlue test generation..."
+        if [ "${{ inputs.commit_changes }}" = "true" ]; then
+          ./scripts/run_diffblue.sh --working-dir ./springboot-java8 --commit
+        else
+          ./scripts/run_diffblue.sh --working-dir ./springboot-java8
+        fi
+        echo "diffblue_exit_code=$?" >> $GITHUB_OUTPUT
+      env:
+        VERBOSE: ${{ inputs.verbose }}
+        DIFFBLUE_LICENSE_KEY: ${{ secrets.DIFFBLUE_LICENSE_KEY }}
+
+    - name: Step 1 Results - DiffBlue
+      run: |
+        echo "📊 DiffBlue Test Generation Results:"
+        echo "Exit code: ${{ steps.diffblue.outputs.diffblue_exit_code }}"
+        if [ "${{ steps.diffblue.outputs.diffblue_exit_code }}" = "0" ]; then
+          echo "✅ DiffBlue completed successfully"
+        else
+          echo "❌ DiffBlue failed (continuing anyway)"
+        fi
+
+    - name: Step 2 - Run Tests After DiffBlue
+      id: tests_after_diffblue
+      continue-on-error: true
+      working-directory: ./springboot-java8
+      run: |
+        echo "🧪 Running tests after DiffBlue..."
+        mvn test
+        echo "tests_after_diffblue_exit_code=$?" >> $GITHUB_OUTPUT
+
+    - name: Step 2 Results - Tests After DiffBlue
+      run: |
+        echo "📊 Tests After DiffBlue Results:"
+        echo "Exit code: ${{ steps.tests_after_diffblue.outputs.tests_after_diffblue_exit_code }}"
+        if [ "${{ steps.tests_after_diffblue.outputs.tests_after_diffblue_exit_code }}" = "0" ]; then
+          echo "✅ Tests passed after DiffBlue"
+        else
+          echo "❌ Tests failed after DiffBlue (continuing anyway)"
+        fi
+
+    - name: Step 3 - Run OpenRewrite
+      id: openrewrite
+      continue-on-error: true
+      run: |
+        echo "🔄 Starting OpenRewrite modernization..."
+        if [ "${{ inputs.commit_changes }}" = "true" ]; then
+          ./scripts/run_openrewrite.sh --working-dir ./springboot-java8 --commit
+        else
+          ./scripts/run_openrewrite.sh --working-dir ./springboot-java8
+        fi
+        echo "openrewrite_exit_code=$?" >> $GITHUB_OUTPUT
+      env:
+        VERBOSE: ${{ inputs.verbose }}
+
+    - name: Step 3 Results - OpenRewrite
+      run: |
+        echo "📊 OpenRewrite Results:"
+        echo "Exit code: ${{ steps.openrewrite.outputs.openrewrite_exit_code }}"
+        if [ "${{ steps.openrewrite.outputs.openrewrite_exit_code }}" = "0" ]; then
+          echo "✅ OpenRewrite completed successfully"
+        else
+          echo "❌ OpenRewrite failed (continuing anyway)"
+        fi
+
+    - name: Step 4 - Run Tests After OpenRewrite
+      id: tests_after_openrewrite
+      continue-on-error: true
+      working-directory: ./springboot-java8
+      run: |
+        echo "🧪 Running tests after OpenRewrite..."
+        mvn test
+        echo "tests_after_openrewrite_exit_code=$?" >> $GITHUB_OUTPUT
+
+    - name: Step 4 Results - Tests After OpenRewrite
+      run: |
+        echo "📊 Tests After OpenRewrite Results:"
+        echo "Exit code: ${{ steps.tests_after_openrewrite.outputs.tests_after_openrewrite_exit_code }}"
+        if [ "${{ steps.tests_after_openrewrite.outputs.tests_after_openrewrite_exit_code }}" = "0" ]; then
+          echo "✅ Tests passed after OpenRewrite"
+        else
+          echo "❌ Tests failed after OpenRewrite (continuing anyway)"
+        fi
+
+    - name: Final Summary
+      run: |
+        echo "🎯 Sequential Modernization Summary:"
+        echo "=================================="
+        echo "1. DiffBlue Test Generation: ${{ steps.diffblue.outputs.diffblue_exit_code == '0' && '✅ SUCCESS' || '❌ FAILED' }}"
+        echo "2. Tests After DiffBlue: ${{ steps.tests_after_diffblue.outputs.tests_after_diffblue_exit_code == '0' && '✅ SUCCESS' || '❌ FAILED' }}"
+        echo "3. OpenRewrite Modernization: ${{ steps.openrewrite.outputs.openrewrite_exit_code == '0' && '✅ SUCCESS' || '❌ FAILED' }}"
+        echo "4. Tests After OpenRewrite: ${{ steps.tests_after_openrewrite.outputs.tests_after_openrewrite_exit_code == '0' && '✅ SUCCESS' || '❌ FAILED' }}"
+        echo ""
+        echo "Mode: ${{ inputs.commit_changes == true && 'COMMIT (changes persisted)' || 'DRY RUN (no changes persisted)' }}"
+        echo "Verbose: ${{ inputs.verbose }}"
+        echo ""
+        echo "🏁 Sequential modernization workflow completed!"
+
+    - name: Upload Logs
+      uses: actions/upload-artifact@v3
+      if: always()
+      with:
+        name: modernization-logs
+        path: |
+          springboot-java8/openrewrite_log_*.txt
+          springboot-java8/target/surefire-reports/
+        retention-days: 30
