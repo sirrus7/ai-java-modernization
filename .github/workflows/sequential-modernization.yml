@@ -24,6 +24,8 @@ on:
 jobs:
   modernize:
     runs-on: ubuntu-latest
+    env:
+      JVM_ARGS: -Xmx4096m 
     steps:
       - name: Checkout with submodules
         uses: actions/checkout@v4
