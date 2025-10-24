@@ -97,12 +97,25 @@ jobs:
         env:
           DIFFBLUE_ACCESS_KEY: ${{ secrets.DIFFBLUE_ACCESS_KEY }}
         run: |
-          dcover fix-build
+          dcover refactor
           
       - name: Run DiffBlue Cover
         working-directory: ./springboot-java8
         run: |
           dcover create
+
+      - name: Fix build issues with DiffBlue (again)
+        working-directory: ./springboot-java8
+        env:
+          DIFFBLUE_ACCESS_KEY: ${{ secrets.DIFFBLUE_ACCESS_KEY }}
+        run: |
+          dcover refactor
+
+      - name: Validate build issues
+        working-directory: ./springboot-java8
+        env:
+          DIFFBLUE_ACCESS_KEY: ${{ secrets.DIFFBLUE_ACCESS_KEY }}
+        run: |
           dcover validate
         
       - name: Commit baseline tests
