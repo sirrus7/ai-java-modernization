@@ -69,6 +69,22 @@ jobs:
           chmod +x ./mvnw
           ./mvnw --version
 
+      - name: Setup Python for dependency resolution
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: AI-powered dependency resolution
+        working-directory: ./springboot-java8
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          python ../scripts/resolve_dependencies.py \
+            --project-dir . \
+            --java-version 8 \
+            --max-attempts 2
+        continue-on-error: true
+
       # Stage 1: Install DiffBlue and generate tests
       - name: Install DiffBlue Cover CLI
         run: |
@@ -111,7 +127,14 @@ jobs:
         run: |
           dcover refactor
 
-      - name: Validate build issues
+      - name: And create tests...again
+        working-directory: ./springboot-java8
+        env:
+          DIFFBLUE_ACCESS_KEY: ${{ secrets.DIFFBLUE_ACCESS_KEY }}
+        run: |
+          dcover create
+
+      - name: Validate tests
         working-directory: ./springboot-java8
         env:
           DIFFBLUE_ACCESS_KEY: ${{ secrets.DIFFBLUE_ACCESS_KEY }}
