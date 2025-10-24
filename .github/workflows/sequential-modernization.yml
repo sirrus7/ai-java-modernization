@@ -1,149 +1,205 @@
-name: Sequential Modernization
+name: Automated Modernization
 
-# This workflow runs modernization scripts and tests sequentially
 on:
   workflow_dispatch:
     inputs:
-      commit_changes:
-        description: 'Commit changes (otherwise run in dry-run mode)'
-        required: false
-        default: false
+      submodule_branch:
+        description: 'Branch in submodule to modernize'
+        required: true
+        default: 'main'
+      java_target_version:
+        description: 'Target Java version'
+        required: true
+        type: choice
+        default: '21'
+        options:
+          - '11'
+          - '17'
+          - '21'
+      create_submodule_pr:
+        description: 'Create PR in submodule repo'
         type: boolean
-      verbose:
-        description: 'Enable verbose logging'
-        required: false
-        default: false
-        type: boolean
+        default: true
 
 jobs:
-  sequential-modernization:
+  modernize:
     runs-on: ubuntu-latest
-    continue-on-error: true
-
     steps:
-    - name: Checkout repository
-      uses: actions/checkout@v4
-      with:
-        submodules: recursive
-
-    - name: Set up Java
-      uses: actions/setup-java@v4
-      with:
-        distribution: 'temurin'
-        java-version: '11'
-
-    - name: Make scripts executable
-      run: |
-        chmod +x scripts/run_diffblue.sh
-        chmod +x scripts/run_openrewrite.sh
-
-    - name: Step 1 - Run DiffBlue Test Generation
-      id: diffblue
-      continue-on-error: true
-      run: |
-        echo "🚀 Starting DiffBlue test generation..."
-        if [ "${{ inputs.commit_changes }}" = "true" ]; then
-          ./scripts/run_diffblue.sh --working-dir ./springboot-java8 --commit
-        else
-          ./scripts/run_diffblue.sh --working-dir ./springboot-java8
-        fi
-        echo "diffblue_exit_code=$?" >> $GITHUB_OUTPUT
-      env:
-        VERBOSE: ${{ inputs.verbose }}
-        DIFFBLUE_LICENSE_KEY: ${{ secrets.DIFFBLUE_LICENSE_KEY }}
-
-    - name: Step 1 Results - DiffBlue
-      run: |
-        echo "📊 DiffBlue Test Generation Results:"
-        echo "Exit code: ${{ steps.diffblue.outputs.diffblue_exit_code }}"
-        if [ "${{ steps.diffblue.outputs.diffblue_exit_code }}" = "0" ]; then
-          echo "✅ DiffBlue completed successfully"
-        else
-          echo "❌ DiffBlue failed (continuing anyway)"
-        fi
-
-    - name: Step 2 - Run Tests After DiffBlue
-      id: tests_after_diffblue
-      continue-on-error: true
-      working-directory: ./springboot-java8
-      run: |
-        echo "🧪 Running tests after DiffBlue..."
-        mvn test
-        echo "tests_after_diffblue_exit_code=$?" >> $GITHUB_OUTPUT
-
-    - name: Step 2 Results - Tests After DiffBlue
-      run: |
-        echo "📊 Tests After DiffBlue Results:"
-        echo "Exit code: ${{ steps.tests_after_diffblue.outputs.tests_after_diffblue_exit_code }}"
-        if [ "${{ steps.tests_after_diffblue.outputs.tests_after_diffblue_exit_code }}" = "0" ]; then
-          echo "✅ Tests passed after DiffBlue"
-        else
-          echo "❌ Tests failed after DiffBlue (continuing anyway)"
-        fi
-
-    - name: Step 3 - Run OpenRewrite
-      id: openrewrite
-      continue-on-error: true
-      run: |
-        echo "🔄 Starting OpenRewrite modernization..."
-        if [ "${{ inputs.commit_changes }}" = "true" ]; then
-          ./scripts/run_openrewrite.sh --working-dir ./springboot-java8 --commit
-        else
-          ./scripts/run_openrewrite.sh --working-dir ./springboot-java8
-        fi
-        echo "openrewrite_exit_code=$?" >> $GITHUB_OUTPUT
-      env:
-        VERBOSE: ${{ inputs.verbose }}
-
-    - name: Step 3 Results - OpenRewrite
-      run: |
-        echo "📊 OpenRewrite Results:"
-        echo "Exit code: ${{ steps.openrewrite.outputs.openrewrite_exit_code }}"
-        if [ "${{ steps.openrewrite.outputs.openrewrite_exit_code }}" = "0" ]; then
-          echo "✅ OpenRewrite completed successfully"
-        else
-          echo "❌ OpenRewrite failed (continuing anyway)"
-        fi
-
-    - name: Step 4 - Run Tests After OpenRewrite
-      id: tests_after_openrewrite
-      continue-on-error: true
-      working-directory: ./springboot-java8
-      run: |
-        echo "🧪 Running tests after OpenRewrite..."
-        mvn test
-        echo "tests_after_openrewrite_exit_code=$?" >> $GITHUB_OUTPUT
-
-    - name: Step 4 Results - Tests After OpenRewrite
-      run: |
-        echo "📊 Tests After OpenRewrite Results:"
-        echo "Exit code: ${{ steps.tests_after_openrewrite.outputs.tests_after_openrewrite_exit_code }}"
-        if [ "${{ steps.tests_after_openrewrite.outputs.tests_after_openrewrite_exit_code }}" = "0" ]; then
-          echo "✅ Tests passed after OpenRewrite"
-        else
-          echo "❌ Tests failed after OpenRewrite (continuing anyway)"
-        fi
-
-    - name: Final Summary
-      run: |
-        echo "🎯 Sequential Modernization Summary:"
-        echo "=================================="
-        echo "1. DiffBlue Test Generation: ${{ steps.diffblue.outputs.diffblue_exit_code == '0' && '✅ SUCCESS' || '❌ FAILED' }}"
-        echo "2. Tests After DiffBlue: ${{ steps.tests_after_diffblue.outputs.tests_after_diffblue_exit_code == '0' && '✅ SUCCESS' || '❌ FAILED' }}"
-        echo "3. OpenRewrite Modernization: ${{ steps.openrewrite.outputs.openrewrite_exit_code == '0' && '✅ SUCCESS' || '❌ FAILED' }}"
-        echo "4. Tests After OpenRewrite: ${{ steps.tests_after_openrewrite.outputs.tests_after_openrewrite_exit_code == '0' && '✅ SUCCESS' || '❌ FAILED' }}"
-        echo ""
-        echo "Mode: ${{ inputs.commit_changes == true && 'COMMIT (changes persisted)' || 'DRY RUN (no changes persisted)' }}"
-        echo "Verbose: ${{ inputs.verbose }}"
-        echo ""
-        echo "🏁 Sequential modernization workflow completed!"
-
-    - name: Upload Logs
-      uses: actions/upload-artifact@v4
-      if: always()
-      with:
-        name: modernization-logs
-        path: |
-          springboot-java8/openrewrite_log_*.txt
-          springboot-java8/target/surefire-reports/
-        retention-days: 30
+      - name: Checkout with submodules
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          token: ${{ secrets.GH_PAT }}
+          
+      - name: Checkout submodule branch
+        working-directory: ./springboot-java8
+        run: |
+          git fetch origin
+          git checkout ${{ inputs.submodule_branch }}
+          git pull origin ${{ inputs.submodule_branch }}
+          
+      - name: Configure git for submodule
+        run: |
+          cd springboot-java8
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git checkout -b auto-modernize-java${{ inputs.java_target_version }}-${{ github.run_number }}
+          
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: ${{ inputs.java_target_version }}
+          cache: 'maven'
+          cache-dependency-path: 'springboot-java8/pom.xml'
+          
+      # Stage 1: Install DiffBlue and generate tests
+      - name: Install DiffBlue Cover CLI
+        run: |
+          curl -sSL https://release.diffblue.com/x86_64/dcover-cli.sh | sh
+          echo "$HOME/.diffblue/bin" >> $GITHUB_PATH
+          
+      - name: Configure DiffBlue
+        env:
+          DIFFBLUE_ACCESS_KEY: ${{ secrets.DIFFBLUE_ACCESS_KEY }}
+        run: |
+          dcover activate --key $DIFFBLUE_ACCESS_KEY
+          
+      - name: Run DiffBlue Cover
+        working-directory: ./springboot-java8
+        run: |
+          dcover create --all
+          dcover validate
+        
+      - name: Commit baseline tests
+        working-directory: ./springboot-java8
+        run: |
+          git add .
+          git commit -m "🧪 Add DiffBlue generated tests" || echo "No test changes"
+          
+      # Stage 2: OpenRewrite modernization
+      - name: Determine OpenRewrite recipe
+        id: recipe
+        run: |
+          case "${{ inputs.java_target_version }}" in
+            11)
+              echo "recipe=org.openrewrite.java.migrate.Java8toJava11" >> $GITHUB_OUTPUT
+              echo "springboot_recipe=org.openrewrite.java.spring.boot2.UpgradeSpringBoot_2_7" >> $GITHUB_OUTPUT
+              ;;
+            17)
+              echo "recipe=org.openrewrite.java.migrate.UpgradeToJava17" >> $GITHUB_OUTPUT
+              echo "springboot_recipe=org.openrewrite.java.spring.boot3.UpgradeSpringBoot_3_2" >> $GITHUB_OUTPUT
+              ;;
+            21)
+              echo "recipe=org.openrewrite.java.migrate.UpgradeToJava21" >> $GITHUB_OUTPUT
+              echo "springboot_recipe=org.openrewrite.java.spring.boot3.UpgradeSpringBoot_3_3" >> $GITHUB_OUTPUT
+              ;;
+          esac
+          
+      - name: Run OpenRewrite
+        working-directory: ./springboot-java8
+        run: |
+          ./mvnw org.openrewrite.maven:rewrite-maven-plugin:run \
+            -Drewrite.activeRecipes=${{ steps.recipe.outputs.recipe }},${{ steps.recipe.outputs.springboot_recipe }}
+            
+      - name: Commit OpenRewrite changes
+        working-directory: ./springboot-java8
+        run: |
+          git add .
+          git commit -m "⬆️ OpenRewrite: Modernize to Java ${{ inputs.java_target_version }} and Spring Boot 3" || echo "No changes"
+          
+      # Stage 3: First regression test
+      - name: Run DiffBlue regression suite
+        id: regression_1
+        working-directory: ./springboot-java8
+        run: |
+          ./mvnw test
+          dcover test
+        continue-on-error: true
+        
+      - name: Check regression results
+        if: steps.regression_1.outcome == 'failure'
+        run: |
+          echo "⚠️ Tests failed after OpenRewrite modernization"
+          echo "Proceeding to LLM cleanup to see if it can fix issues..."
+          
+      # Stage 4: LLM style guide cleanup
+      - name: Setup Python for LLM script
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          
+      - name: Install dependencies
+        run: |
+          pip install anthropic requests
+          
+      - name: Run LLM style cleanup
+        working-directory: ./springboot-java8
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          python ../transpiler/code_cleanup/cleanup.py \
+            --style-guide ../transpiler/code_cleanup/style_guide.py \
+            --target-dir src/ \
+            --output-dir src/ \
+            --java-version ${{ inputs.java_target_version }}
+            
+      - name: Commit LLM changes
+        working-directory: ./springboot-java8
+        run: |
+          git add .
+          git commit -m "✨ LLM: Apply style guide and cleanup" || echo "No changes"
+          
+      # Stage 5: Final regression test
+      - name: Run DiffBlue regression suite (final)
+        id: regression_2
+        working-directory: ./springboot-java8
+        run: |
+          ./mvnw clean test
+          dcover test
+        continue-on-error: false
+        
+      # Stage 6: Push changes and create PR
+      - name: Push submodule branch
+        if: success()
+        working-directory: ./springboot-java8
+        run: |
+          git push origin auto-modernize-java${{ inputs.java_target_version }}-${{ github.run_number }}
+          
+      - name: Create PR in submodule repo
+        if: success() && inputs.create_submodule_pr
+        env:
+          GH_TOKEN: ${{ secrets.GH_PAT }}
+        run: |
+          cd springboot-java8
+          gh pr create \
+            --title "🤖 Automated Modernization to Java ${{ inputs.java_target_version }}" \
+            --body "$(cat <<EOF
+          ## Modernization Pipeline Results
+          
+          This PR was automatically generated by the modernization pipeline.
+          
+          ### Target Configuration:
+          - Source Branch: \`${{ inputs.submodule_branch }}\`
+          - Target Java: **${{ inputs.java_target_version }}**
+          - OpenRewrite Recipes: 
+            - \`${{ steps.recipe.outputs.recipe }}\`
+            - \`${{ steps.recipe.outputs.springboot_recipe }}\`
+          
+          ### Changes Applied:
+          - ✅ DiffBlue Cover tests generated
+          - ✅ OpenRewrite: Java ${{ inputs.java_target_version }} + Spring Boot 3.x
+          - ✅ First regression test: ${{ steps.regression_1.outcome }}
+          - ✅ LLM style guide cleanup applied
+          - ✅ Final regression test: Passed
+          
+          ### Pipeline Run
+          - Run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          - Triggered by: @${{ github.actor }}
+          
+          Please review the changes and merge if approved.
+          EOF
+          )" \
+            --base ${{ inputs.submodule_branch }} \
+            --head auto-modernize-java${{ inputs.java_target_version }}-${{ github.run_number }} \
+            --label automated,modernization,java-${{ inputs.java_target_version }}
