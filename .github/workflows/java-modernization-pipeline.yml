@@ -260,14 +260,10 @@ jobs:
           echo "Fetching all branches from origin..."
           git fetch origin
 
-          echo "Available remote branches:"
-          git branch -r
-
           echo "Checking out branch: ${{ needs.generate-baseline-tests.outputs.branch_name }}"
           git checkout ${{ needs.generate-baseline-tests.outputs.branch_name }}
 
-          echo "Successfully checked out!"
-          git status
+          echo "✅ Successfully checked out branch!"
 
       - name: ☕ Setup target Java version
         uses: actions/setup-java@v4
