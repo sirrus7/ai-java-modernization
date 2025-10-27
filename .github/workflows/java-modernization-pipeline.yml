@@ -34,7 +34,7 @@ jobs:
     name: 🧪 Stage 1 - Generate Baseline Test Suite
     runs-on: ubuntu-latest
     outputs:
-      branch_name: ${{ steps.branch.outputs.name }}
+      branch_name: ${{ steps.push_branch.outputs.branch_name }}
 
     steps:
       - name: 📥 Checkout repository with submodules
@@ -225,8 +225,11 @@ jobs:
           echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 
       - name: 📤 Push changes to remote
+        id: push_branch
         working-directory: ${{ env.WORKING_DIR }}
-        run: git push origin ${{ steps.branch.outputs.name }}
+        run: |
+          git push origin ${{ steps.branch.outputs.name }}
+          echo "branch_name=${{ steps.branch.outputs.name }}" >> $GITHUB_OUTPUT
 
   # ============================================================================
   # STAGE 2: Apply OpenRewrite Modernization
@@ -249,10 +252,12 @@ jobs:
           token: ${{ secrets.GH_PAT }}
 
       - name: 🔀 Checkout modernization branch
-        working-directory: ${{ env.WORKING_DIR }}
-        run: |
-          git fetch origin
-          git checkout ${{ needs.generate-baseline-tests.outputs.branch_name }}
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          token: ${{ secrets.GH_PAT }}
+          ref: ${{ needs.generate-baseline-tests.outputs.branch_name }}
+          fetch-depth: 0
 
       - name: ☕ Setup target Java version
         uses: actions/setup-java@v4
