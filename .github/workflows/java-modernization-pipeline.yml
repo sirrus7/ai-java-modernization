@@ -159,6 +159,40 @@ jobs:
           git add .
           git commit -m "🧪 Add DiffBlue generated baseline tests" || echo "No test changes"
 
+      - name: 🔧 Fix POM packaging configuration
+        working-directory: ${{ env.WORKING_DIR }}
+        run: |
+          echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+          echo "🔧 FIXING POM CONFIGURATION"
+          echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+          echo ""
+
+          python3 <<EOF
+          import re
+
+          with open('pom.xml', 'r') as f:
+              content = f.read()
+
+          # Fix 1: Change packaging from pom to jar
+          if '<packaging>pom</packaging>' in content:
+              print("✓ Fixing packaging type (pom → jar)...")
+              content = content.replace('<packaging>pom</packaging>', '<packaging>jar</packaging>')
+
+          # Fix 2: Remove incompatible Surefire dependencies
+          if 'junit-platform-surefire-provider' in content:
+              print("✓ Removing incompatible Surefire plugin dependencies...")
+              pattern = r'(<plugin>\s*<groupId>org\.apache\.maven\.plugins</groupId>\s*<artifactId>maven-surefire-plugin</artifactId>\s*<version>[^<]+</version>)\s*<dependencies>.*?</dependencies>(\s*</plugin>)'
+              content = re.sub(pattern, r'\1\2', content, flags=re.DOTALL)
+
+          with open('pom.xml', 'w') as f:
+              f.write(content)
+
+          print("✅ POM configuration fixed")
+          EOF
+
+          echo ""
+          echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+
       - name: 📊 Run baseline tests and measure coverage
         id: baseline_coverage
         working-directory: ${{ env.WORKING_DIR }}
