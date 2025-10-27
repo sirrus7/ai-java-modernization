@@ -254,8 +254,20 @@ jobs:
       - name: 🔀 Checkout modernization branch in submodule
         working-directory: ${{ env.WORKING_DIR }}
         run: |
+          echo "Current git status:"
+          git status
+
+          echo "Fetching branches from origin..."
           git fetch origin
+
+          echo "Available remote branches:"
+          git branch -r
+
+          echo "Checking out branch: ${{ needs.generate-baseline-tests.outputs.branch_name }}"
           git checkout ${{ needs.generate-baseline-tests.outputs.branch_name }}
+
+          echo "Successfully checked out branch!"
+          git status
 
       - name: ☕ Setup target Java version
         uses: actions/setup-java@v4
@@ -375,7 +387,7 @@ jobs:
   run-regression-tests:
     name: ✅ Stage 3 - Run Regression Tests
     runs-on: ubuntu-latest
-    needs: [generate-baseline-tests, apply-openrewrite-modernization]
+    needs: [ generate-baseline-tests, apply-openrewrite-modernization ]
     outputs:
       tests_passed: ${{ steps.regression.outputs.passed }}
 
@@ -473,7 +485,7 @@ jobs:
   apply-llm-style-guide:
     name: ✨ Stage 4 - Apply LLM Style Guide
     runs-on: ubuntu-latest
-    needs: [generate-baseline-tests, run-regression-tests]
+    needs: [ generate-baseline-tests, run-regression-tests ]
 
     steps:
       - name: 📥 Checkout repository with submodules
@@ -555,7 +567,7 @@ jobs:
   final-validation-and-pr:
     name: 🎯 Stage 5 - Final Validation & PR Creation
     runs-on: ubuntu-latest
-    needs: [generate-baseline-tests, apply-openrewrite-modernization, apply-llm-style-guide]
+    needs: [ generate-baseline-tests, apply-openrewrite-modernization, apply-llm-style-guide ]
 
     steps:
       - name: 📥 Checkout repository with submodules
