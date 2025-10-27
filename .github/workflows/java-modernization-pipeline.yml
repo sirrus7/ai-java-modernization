@@ -167,8 +167,8 @@ jobs:
           echo "📊 BASELINE TEST COVERAGE MEASUREMENT"
           echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
           echo ""
-          echo "Building and running tests..."
-          ./mvnw -B clean test
+          echo "Compiling project and running tests..."
+          ./mvnw -B clean install -DskipTests=false
           
           echo ""
           echo "Generating coverage reports..."
@@ -394,7 +394,7 @@ jobs:
           echo ""
           
           set +e
-          ./mvnw -B clean test
+          ./mvnw -B clean install -DskipTests=false
           MVN_EXIT=$?
           
           if [ $MVN_EXIT -eq 0 ]; then
@@ -571,7 +571,7 @@ jobs:
           echo "Running full test suite on finalized code..."
           echo ""
           
-          ./mvnw -B clean test
+          ./mvnw -B clean install -DskipTests=false
           
           echo ""
           echo "Generating final coverage reports..."
