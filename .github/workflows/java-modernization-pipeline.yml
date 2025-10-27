@@ -251,13 +251,17 @@ jobs:
           submodules: recursive
           token: ${{ secrets.GH_PAT }}
 
-      - name: 🔀 Checkout modernization branch
+      - name: 📥 Checkout repository with submodules
         uses: actions/checkout@v4
         with:
           submodules: recursive
           token: ${{ secrets.GH_PAT }}
-          ref: ${{ needs.generate-baseline-tests.outputs.branch_name }}
-          fetch-depth: 0
+
+      - name: 🔀 Checkout modernization branch in submodule
+        working-directory: ${{ env.WORKING_DIR }}
+        run: |
+          git fetch origin
+          git checkout ${{ needs.generate-baseline-tests.outputs.branch_name }}
 
       - name: ☕ Setup target Java version
         uses: actions/setup-java@v4
