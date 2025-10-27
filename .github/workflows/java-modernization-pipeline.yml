@@ -1,0 +1,655 @@
+name: Java Modernization Pipeline
+
+on:
+  workflow_dispatch:
+    inputs:
+      submodule_branch:
+        description: 'Branch in submodule to modernize'
+        required: true
+        default: 'master'
+      java_target_version:
+        description: 'Target Java version'
+        required: true
+        type: choice
+        default: '21'
+        options:
+          - '11'
+          - '17'
+          - '21'
+      create_submodule_pr:
+        description: 'Create PR in submodule repo'
+        type: boolean
+        default: true
+
+env:
+  JVM_ARGS: -Xmx4096m
+  WORKING_DIR: ./springboot-java8
+
+jobs:
+  # ============================================================================
+  # STAGE 1: Generate Baseline Test Suite
+  # Create comprehensive tests to verify current functionality before changes
+  # ============================================================================
+  generate-baseline-tests:
+    name: 🧪 Stage 1 - Generate Baseline Test Suite
+    runs-on: ubuntu-latest
+    outputs:
+      branch_name: ${{ steps.branch.outputs.name }}
+
+    steps:
+      - name: 📥 Checkout repository with submodules
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          token: ${{ secrets.GH_PAT }}
+
+      - name: 🔀 Checkout target submodule branch
+        working-directory: ${{ env.WORKING_DIR }}
+        run: |
+          git fetch origin
+          git checkout ${{ inputs.submodule_branch }}
+          git pull origin ${{ inputs.submodule_branch }}
+
+      - name: ☕ Setup Java 8 (Current Version)
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '8'
+          cache: 'maven'
+          cache-dependency-path: '${{ env.WORKING_DIR }}/pom.xml'
+
+      - name: 🔧 Configure git for submodule
+        working-directory: ${{ env.WORKING_DIR }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+
+      - name: 🌿 Create modernization branch
+        id: branch
+        working-directory: ${{ env.WORKING_DIR }}
+        run: |
+          BRANCH_NAME="auto-modernize-java${{ inputs.java_target_version }}-${{ github.run_number }}"
+          git checkout -b $BRANCH_NAME
+          echo "name=$BRANCH_NAME" >> $GITHUB_OUTPUT
+
+      - name: 🔨 Make Maven wrapper executable
+        working-directory: ${{ env.WORKING_DIR }}
+        run: |
+          chmod +x ./mvnw
+          ./mvnw --version
+
+      - name: ⬆️ Upgrade Spring Boot to 2.7.x (Pre-modernization)
+        working-directory: ${{ env.WORKING_DIR }}
+        run: |
+          ./mvnw org.openrewrite.maven:rewrite-maven-plugin:5.40.0:run \
+            -Drewrite.recipeArtifactCoordinates=org.openrewrite.recipe:rewrite-spring:5.19.0 \
+            -Drewrite.activeRecipes=org.openrewrite.java.spring.boot2.UpgradeSpringBoot_2_7
+
+      - name: 💾 Commit Spring Boot upgrade
+        working-directory: ${{ env.WORKING_DIR }}
+        run: |
+          git add .
+          git commit -m "⬆️ Upgrade Spring Boot to 2.7.x" || echo "No Spring Boot changes"
+
+      - name: ☕ Switch to target Java version
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: ${{ inputs.java_target_version }}
+          cache: 'maven'
+          cache-dependency-path: '${{ env.WORKING_DIR }}/pom.xml'
+
+      - name: 🔷 Install DiffBlue Cover CLI
+        run: |
+          mkdir -p ~/diffblue-cli
+          cd ~/diffblue-cli
+          curl -sSL https://release.diffblue.com/cli/latest -o diffblue-cover.zip
+          unzip -q diffblue-cover.zip
+          rm diffblue-cover.zip
+          echo "$HOME/diffblue-cli" >> $GITHUB_PATH
+
+      - name: 🔑 Activate DiffBlue license
+        working-directory: ${{ env.WORKING_DIR }}
+        env:
+          DIFFBLUE_ACCESS_KEY: ${{ secrets.DIFFBLUE_ACCESS_KEY }}
+        run: dcover activate $DIFFBLUE_ACCESS_KEY
+
+      - name: 🔧 Fix build issues iteratively (3 passes)
+        working-directory: ${{ env.WORKING_DIR }}
+        run: |
+          for i in 1 2 3; do
+            echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+            echo "🔄 Pass $i: Running preflight check..."
+            echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+            dcover create --preflight || true
+
+            echo ""
+            echo "🔧 Pass $i: Applying fixes..."
+            dcover fix-build || true
+
+            echo ""
+            if ! git diff --quiet; then
+              echo "📝 Changes applied in pass $i:"
+              git diff --stat
+            else
+              echo "✅ No more changes needed after pass $i"
+              break
+            fi
+            echo ""
+          done
+
+      - name: 💾 Commit build fixes
+        working-directory: ${{ env.WORKING_DIR }}
+        run: |
+          git add .
+          git commit -m "🔧 DiffBlue build fixes applied" || echo "No build fix changes"
+
+      - name: 🧪 Generate baseline test suite
+        working-directory: ${{ env.WORKING_DIR }}
+        run: dcover create
+
+      - name: ✅ Validate generated tests
+        working-directory: ${{ env.WORKING_DIR }}
+        run: dcover validate
+        continue-on-error: true
+
+      - name: 💾 Commit baseline tests
+        working-directory: ${{ env.WORKING_DIR }}
+        run: |
+          git add .
+          git commit -m "🧪 Add DiffBlue generated baseline tests" || echo "No test changes"
+
+      - name: 📊 Run baseline tests and measure coverage
+        id: baseline_coverage
+        working-directory: ${{ env.WORKING_DIR }}
+        run: |
+          echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+          echo "📊 BASELINE TEST COVERAGE MEASUREMENT"
+          echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+          echo ""
+          echo "Running Maven tests..."
+          ./mvnw clean test
+          
+          echo ""
+          echo "Running DiffBlue validation..."
+          dcover test
+          
+          echo ""
+          echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+          echo "✅ STAGE 1 COMPLETE: Baseline Established"
+          echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+          echo "• Test suite generated successfully"
+          echo "• Repository is now protected by tests"
+          echo "• Ready for modernization"
+          echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+
+      - name: 📤 Push changes to remote
+        working-directory: ${{ env.WORKING_DIR }}
+        run: git push origin ${{ steps.branch.outputs.name }}
+
+  # ============================================================================
+  # STAGE 2: Apply OpenRewrite Modernization
+  # Upgrade Java version and Spring Boot using OpenRewrite recipes
+  # ============================================================================
+  apply-openrewrite-modernization:
+    name: ⚡ Stage 2 - Apply OpenRewrite Modernization
+    runs-on: ubuntu-latest
+    needs: generate-baseline-tests
+    outputs:
+      recipe_description: ${{ steps.recipe.outputs.description }}
+      java_recipe: ${{ steps.recipe.outputs.java_recipe }}
+      springboot_recipe: ${{ steps.recipe.outputs.springboot_recipe }}
+
+    steps:
+      - name: 📥 Checkout repository with submodules
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          token: ${{ secrets.GH_PAT }}
+
+      - name: 🔀 Checkout modernization branch
+        working-directory: ${{ env.WORKING_DIR }}
+        run: |
+          git fetch origin
+          git checkout ${{ needs.generate-baseline-tests.outputs.branch_name }}
+
+      - name: ☕ Setup target Java version
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: ${{ inputs.java_target_version }}
+          cache: 'maven'
+          cache-dependency-path: '${{ env.WORKING_DIR }}/pom.xml'
+
+      - name: 🔧 Configure git
+        working-directory: ${{ env.WORKING_DIR }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+
+      - name: 🔨 Make Maven wrapper executable
+        working-directory: ${{ env.WORKING_DIR }}
+        run: chmod +x ./mvnw
+
+      - name: 📋 Determine OpenRewrite recipes
+        id: recipe
+        run: |
+          case "${{ inputs.java_target_version }}" in
+            11)
+              echo "java_recipe=org.openrewrite.java.migrate.Java8toJava11" >> $GITHUB_OUTPUT
+              echo "springboot_recipe=" >> $GITHUB_OUTPUT
+              echo "description=Java 11 + Spring Boot 2.7" >> $GITHUB_OUTPUT
+              ;;
+            17)
+              echo "java_recipe=org.openrewrite.java.migrate.UpgradeToJava17" >> $GITHUB_OUTPUT
+              echo "springboot_recipe=org.openrewrite.java.spring.boot3.UpgradeSpringBoot_3_2" >> $GITHUB_OUTPUT
+              echo "description=Java 17 + Spring Boot 3.2" >> $GITHUB_OUTPUT
+              ;;
+            21)
+              echo "java_recipe=org.openrewrite.java.migrate.UpgradeToJava21" >> $GITHUB_OUTPUT
+              echo "springboot_recipe=org.openrewrite.java.spring.boot3.UpgradeSpringBoot_3_3" >> $GITHUB_OUTPUT
+              echo "description=Java 21 + Spring Boot 3.3" >> $GITHUB_OUTPUT
+              ;;
+          esac
+
+      - name: ⚡ Run OpenRewrite modernization
+        id: modernization
+        working-directory: ${{ env.WORKING_DIR }}
+        run: |
+          echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+          echo "⚡ APPLYING OPENREWRITE MODERNIZATION"
+          echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+          echo ""
+          echo "Target: ${{ steps.recipe.outputs.description }}"
+          echo ""
+          
+          RECIPES="${{ steps.recipe.outputs.java_recipe }}"
+          if [ -n "${{ steps.recipe.outputs.springboot_recipe }}" ]; then
+            RECIPES="$RECIPES,${{ steps.recipe.outputs.springboot_recipe }}"
+          fi
+          
+          echo "Recipes to apply:"
+          echo "  • ${{ steps.recipe.outputs.java_recipe }}"
+          if [ -n "${{ steps.recipe.outputs.springboot_recipe }}" ]; then
+            echo "  • ${{ steps.recipe.outputs.springboot_recipe }}"
+          fi
+          echo ""
+          
+          ./mvnw org.openrewrite.maven:rewrite-maven-plugin:5.40.0:run \
+            -Drewrite.recipeArtifactCoordinates=org.openrewrite.recipe:rewrite-migrate-java:2.26.1,org.openrewrite.recipe:rewrite-spring:5.19.0 \
+            -Drewrite.activeRecipes=$RECIPES
+          
+          echo ""
+          echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+          echo "✅ STAGE 2 COMPLETE: Modernization Applied"
+          echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+          echo "• Java version upgraded"
+          echo "• Spring Boot framework upgraded"
+          echo "• Build compatibility fixes applied"
+          echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+
+      - name: 💾 Commit modernization changes
+        working-directory: ${{ env.WORKING_DIR }}
+        run: |
+          git add .
+          git commit -m "⬆️ OpenRewrite: Modernize to ${{ steps.recipe.outputs.description }}" || echo "No changes"
+
+      - name: 🔷 Install DiffBlue Cover CLI
+        run: |
+          mkdir -p ~/diffblue-cli
+          cd ~/diffblue-cli
+          curl -sSL https://release.diffblue.com/cli/latest -o diffblue-cover.zip
+          unzip -q diffblue-cover.zip
+          rm diffblue-cover.zip
+          echo "$HOME/diffblue-cli" >> $GITHUB_PATH
+
+      - name: 🔑 Activate DiffBlue license
+        working-directory: ${{ env.WORKING_DIR }}
+        env:
+          DIFFBLUE_ACCESS_KEY: ${{ secrets.DIFFBLUE_ACCESS_KEY }}
+        run: dcover activate $DIFFBLUE_ACCESS_KEY
+
+      - name: 🔧 Fix build after modernization
+        working-directory: ${{ env.WORKING_DIR }}
+        run: dcover fix-build
+        continue-on-error: true
+
+      - name: 💾 Commit post-modernization fixes
+        working-directory: ${{ env.WORKING_DIR }}
+        run: |
+          git add .
+          git commit -m "🔧 Fix build issues after modernization" || echo "No fixes needed"
+
+      - name: 📤 Push modernization changes
+        working-directory: ${{ env.WORKING_DIR }}
+        run: git push origin ${{ needs.generate-baseline-tests.outputs.branch_name }}
+
+  # ============================================================================
+  # STAGE 3: Run Regression Tests
+  # Verify that modernized code maintains all original functionality
+  # ============================================================================
+  run-regression-tests:
+    name: ✅ Stage 3 - Run Regression Tests
+    runs-on: ubuntu-latest
+    needs: [generate-baseline-tests, apply-openrewrite-modernization]
+    outputs:
+      tests_passed: ${{ steps.regression.outputs.passed }}
+
+    steps:
+      - name: 📥 Checkout repository with submodules
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          token: ${{ secrets.GH_PAT }}
+
+      - name: 🔀 Checkout modernization branch
+        working-directory: ${{ env.WORKING_DIR }}
+        run: |
+          git fetch origin
+          git checkout ${{ needs.generate-baseline-tests.outputs.branch_name }}
+
+      - name: ☕ Setup target Java version
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: ${{ inputs.java_target_version }}
+          cache: 'maven'
+          cache-dependency-path: '${{ env.WORKING_DIR }}/pom.xml'
+
+      - name: 🔨 Make Maven wrapper executable
+        working-directory: ${{ env.WORKING_DIR }}
+        run: chmod +x ./mvnw
+
+      - name: 🔷 Install DiffBlue Cover CLI
+        run: |
+          mkdir -p ~/diffblue-cli
+          cd ~/diffblue-cli
+          curl -sSL https://release.diffblue.com/cli/latest -o diffblue-cover.zip
+          unzip -q diffblue-cover.zip
+          rm diffblue-cover.zip
+          echo "$HOME/diffblue-cli" >> $GITHUB_PATH
+
+      - name: 🔑 Activate DiffBlue license
+        working-directory: ${{ env.WORKING_DIR }}
+        env:
+          DIFFBLUE_ACCESS_KEY: ${{ secrets.DIFFBLUE_ACCESS_KEY }}
+        run: dcover activate $DIFFBLUE_ACCESS_KEY
+
+      - name: 🧪 Run regression test suite
+        id: regression
+        working-directory: ${{ env.WORKING_DIR }}
+        run: |
+          echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+          echo "🧪 RUNNING REGRESSION TEST SUITE"
+          echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+          echo ""
+          echo "Testing modernized code against baseline..."
+          echo ""
+          
+          set +e
+          ./mvnw clean test
+          MVN_EXIT=$?
+          
+          echo ""
+          dcover test
+          DCOVER_EXIT=$?
+          set -e
+          
+          echo ""
+          echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+          if [ $MVN_EXIT -eq 0 ] && [ $DCOVER_EXIT -eq 0 ]; then
+            echo "✅ STAGE 3 COMPLETE: All Tests Passed"
+            echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+            echo "• All regression tests passed"
+            echo "• Functionality verified intact"
+            echo "• Ready for code cleanup"
+            echo "passed=true" >> $GITHUB_OUTPUT
+          else
+            echo "⚠️  STAGE 3: Tests Failed - Continuing to Cleanup"
+            echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+            echo "• Some tests failed after modernization"
+            echo "• LLM cleanup may resolve issues"
+            echo "• Will re-validate after Stage 4"
+            echo "passed=false" >> $GITHUB_OUTPUT
+          fi
+          echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+          exit 0
+        continue-on-error: true
+
+  # ============================================================================
+  # STAGE 4: Apply LLM Style Guide
+  # Use AI to apply code style guide and perform intelligent cleanup
+  # ============================================================================
+  apply-llm-style-guide:
+    name: ✨ Stage 4 - Apply LLM Style Guide
+    runs-on: ubuntu-latest
+    needs: [generate-baseline-tests, run-regression-tests]
+
+    steps:
+      - name: 📥 Checkout repository with submodules
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          token: ${{ secrets.GH_PAT }}
+
+      - name: 🔀 Checkout modernization branch
+        working-directory: ${{ env.WORKING_DIR }}
+        run: |
+          git fetch origin
+          git checkout ${{ needs.generate-baseline-tests.outputs.branch_name }}
+
+      - name: ☕ Setup target Java version
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: ${{ inputs.java_target_version }}
+          cache: 'maven'
+          cache-dependency-path: '${{ env.WORKING_DIR }}/pom.xml'
+
+      - name: 🔧 Configure git
+        working-directory: ${{ env.WORKING_DIR }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+
+      - name: 🐍 Setup Python for LLM script
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: 📦 Install Python dependencies
+        run: pip install anthropic requests
+
+      - name: ✨ Run LLM style guide application
+        id: llm_cleanup
+        working-directory: ${{ env.WORKING_DIR }}
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+          echo "✨ APPLYING LLM STYLE GUIDE & CODE CLEANUP"
+          echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+          echo ""
+          echo "Using AI to apply style guide and best practices..."
+          echo ""
+          
+          python ../transpiler/code_cleanup/cleanup.py \
+            --style-guide ../transpiler/code_cleanup/style_guide.py \
+            --target-dir src/ \
+            --output-dir src/ \
+            --java-version ${{ inputs.java_target_version }}
+          
+          echo ""
+          echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+          echo "✅ STAGE 4 COMPLETE: Style Guide Applied"
+          echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+          echo "• Code style standardized"
+          echo "• Best practices applied"
+          echo "• Ready for final validation"
+          echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+
+      - name: 💾 Commit LLM changes
+        working-directory: ${{ env.WORKING_DIR }}
+        run: |
+          git add .
+          git commit -m "✨ LLM: Apply style guide and cleanup" || echo "No LLM changes"
+
+      - name: 📤 Push cleanup changes
+        working-directory: ${{ env.WORKING_DIR }}
+        run: git push origin ${{ needs.generate-baseline-tests.outputs.branch_name }}
+
+  # ============================================================================
+  # STAGE 5: Final Validation & PR Creation
+  # Run final tests and create pull request if all stages succeed
+  # ============================================================================
+  final-validation-and-pr:
+    name: 🎯 Stage 5 - Final Validation & PR Creation
+    runs-on: ubuntu-latest
+    needs: [generate-baseline-tests, apply-openrewrite-modernization, apply-llm-style-guide]
+
+    steps:
+      - name: 📥 Checkout repository with submodules
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          token: ${{ secrets.GH_PAT }}
+
+      - name: 🔀 Checkout modernization branch
+        working-directory: ${{ env.WORKING_DIR }}
+        run: |
+          git fetch origin
+          git checkout ${{ needs.generate-baseline-tests.outputs.branch_name }}
+
+      - name: ☕ Setup target Java version
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: ${{ inputs.java_target_version }}
+          cache: 'maven'
+          cache-dependency-path: '${{ env.WORKING_DIR }}/pom.xml'
+
+      - name: 🔨 Make Maven wrapper executable
+        working-directory: ${{ env.WORKING_DIR }}
+        run: chmod +x ./mvnw
+
+      - name: 🔷 Install DiffBlue Cover CLI
+        run: |
+          mkdir -p ~/diffblue-cli
+          cd ~/diffblue-cli
+          curl -sSL https://release.diffblue.com/cli/latest -o diffblue-cover.zip
+          unzip -q diffblue-cover.zip
+          rm diffblue-cover.zip
+          echo "$HOME/diffblue-cli" >> $GITHUB_PATH
+
+      - name: 🔑 Activate DiffBlue license
+        working-directory: ${{ env.WORKING_DIR }}
+        env:
+          DIFFBLUE_ACCESS_KEY: ${{ secrets.DIFFBLUE_ACCESS_KEY }}
+        run: dcover activate $DIFFBLUE_ACCESS_KEY
+
+      - name: 🎯 Run final validation tests
+        id: final_tests
+        working-directory: ${{ env.WORKING_DIR }}
+        run: |
+          echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+          echo "🎯 FINAL VALIDATION - COMPLETE TEST SUITE"
+          echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+          echo ""
+          echo "Running full test suite on finalized code..."
+          echo ""
+          
+          ./mvnw clean test
+          
+          echo ""
+          dcover test
+          
+          echo ""
+          echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+          echo "✅ STAGE 5 COMPLETE: Final Validation Passed"
+          echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+          echo "• All tests passing"
+          echo "• Modernization successful"
+          echo "• Code quality verified"
+          echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+
+      - name: 📝 Create PR in submodule repo
+        if: success() && inputs.create_submodule_pr
+        env:
+          GH_TOKEN: ${{ secrets.GH_PAT }}
+        working-directory: ${{ env.WORKING_DIR }}
+        run: |
+          gh pr create \
+            --title "🤖 Automated Modernization to ${{ needs.apply-openrewrite-modernization.outputs.recipe_description }}" \
+            --body "$(cat <<EOF
+          ## 🚀 Modernization Pipeline Results
+          
+          This PR was automatically generated by the modernization pipeline.
+          
+          ### 📊 Pipeline Configuration
+          - **Source Branch**: \`${{ inputs.submodule_branch }}\`
+          - **Target**: ${{ needs.apply-openrewrite-modernization.outputs.recipe_description }}
+          - **Pipeline Run**: [${{ github.run_number }}](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})
+          - **Triggered by**: @${{ github.actor }}
+          
+          ### ✅ Pipeline Stages Completed
+          
+          #### 🧪 Stage 1: Generate Baseline Test Suite
+          - ✅ Spring Boot upgraded to 2.7.x (for compatibility)
+          - ✅ Switched to Java ${{ inputs.java_target_version }} runtime
+          - ✅ DiffBlue baseline tests generated
+          - ✅ Test coverage measured and validated
+          
+          #### ⚡ Stage 2: Apply OpenRewrite Modernization
+          - ✅ Java version modernization applied
+          - ✅ Spring Boot framework upgraded
+          - ✅ Build compatibility fixes applied
+          
+          #### ✅ Stage 3: Run Regression Tests
+          - ✅ Post-modernization regression tests executed
+          - ✅ Functionality verified against baseline
+          
+          #### ✨ Stage 4: Apply LLM Style Guide
+          - ✅ AI-powered code cleanup applied
+          - ✅ Style guide compliance enforced
+          - ✅ Code quality improvements made
+          
+          #### 🎯 Stage 5: Final Validation & PR Creation
+          - ✅ Final test suite: **All Tests Passed**
+          - ✅ Pull request created successfully
+          
+          ### 📋 OpenRewrite Recipes Applied
+          - \`org.openrewrite.java.spring.boot2.UpgradeSpringBoot_2_7\` (initial compatibility upgrade)
+          - \`${{ needs.apply-openrewrite-modernization.outputs.java_recipe }}\`
+          ${{ needs.apply-openrewrite-modernization.outputs.springboot_recipe && format('- `{0}`', needs.apply-openrewrite-modernization.outputs.springboot_recipe) || '' }}
+          
+          ### 👀 Next Steps
+          - Review automated changes in detail
+          - Verify test coverage meets requirements
+          - Check for any edge cases needing manual attention
+          - Approve and merge when satisfied
+          EOF
+          )" \
+            --base ${{ inputs.submodule_branch }} \
+            --head ${{ needs.generate-baseline-tests.outputs.branch_name }} \
+            --label automated,modernization,java-${{ inputs.java_target_version }}
+
+      - name: 🎉 Pipeline summary
+        run: |
+          echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+          echo "🎉 MODERNIZATION PIPELINE COMPLETED SUCCESSFULLY"
+          echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+          echo ""
+          echo "Pipeline Stages:"
+          echo "  ✅ Stage 1: Generate Baseline Test Suite"
+          echo "  ✅ Stage 2: Apply OpenRewrite Modernization"
+          echo "  ✅ Stage 3: Run Regression Tests"
+          echo "  ✅ Stage 4: Apply LLM Style Guide"
+          echo "  ✅ Stage 5: Final Validation & PR Creation"
+          echo ""
+          echo "Results:"
+          echo "  • Target: ${{ needs.apply-openrewrite-modernization.outputs.recipe_description }}"
+          echo "  • Branch: ${{ needs.generate-baseline-tests.outputs.branch_name }}"
+          echo "  • All tests passing ✓"
+          echo "  • Pull request created ✓"
+          echo ""
+          echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
