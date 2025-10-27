@@ -254,10 +254,10 @@ jobs:
       - name: 🔀 Checkout modernization branch in submodule
         working-directory: ${{ env.WORKING_DIR }}
         run: |
-          echo "Current git status:"
-          git status
+          echo "Configuring git to fetch all branches..."
+          git config remote.origin.fetch "+refs/heads/*:refs/remotes/origin/*"
 
-          echo "Fetching branches from origin..."
+          echo "Fetching all branches from origin..."
           git fetch origin
 
           echo "Available remote branches:"
@@ -266,7 +266,7 @@ jobs:
           echo "Checking out branch: ${{ needs.generate-baseline-tests.outputs.branch_name }}"
           git checkout ${{ needs.generate-baseline-tests.outputs.branch_name }}
 
-          echo "Successfully checked out branch!"
+          echo "Successfully checked out!"
           git status
 
       - name: ☕ Setup target Java version

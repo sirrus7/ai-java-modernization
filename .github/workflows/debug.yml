@@ -1,0 +1,97 @@
+name: Debug Submodule Checkout
+
+on:
+  workflow_dispatch:
+
+env:
+  WORKING_DIR: ./springboot-java8
+
+jobs:
+  debug-submodule-checkout:
+    name: 🐛 Debug Submodule Checkout
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 📥 Checkout repository with submodules
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          token: ${{ secrets.GH_PAT }}
+
+      - name: 🔍 Debug submodule git config
+        working-directory: ${{ env.WORKING_DIR }}
+        run: |
+          echo "================================================"
+          echo "=== Git Remote ==="
+          echo "================================================"
+          git remote -v
+          
+          echo ""
+          echo "================================================"
+          echo "=== Git Config (fetch refspec) ==="
+          echo "================================================"
+          git config --get remote.origin.fetch || echo "No fetch config found"
+          
+          echo ""
+          echo "================================================"
+          echo "=== Git Status ==="
+          echo "================================================"
+          git status
+          
+          echo ""
+          echo "================================================"
+          echo "=== Branches BEFORE fetch ==="
+          echo "================================================"
+          git branch -r
+          
+          echo ""
+          echo "================================================"
+          echo "=== Fetching with default config ==="
+          echo "================================================"
+          git fetch origin
+          git branch -r
+          
+          echo ""
+          echo "================================================"
+          echo "=== Reconfigure fetch to get all branches ==="
+          echo "================================================"
+          git config remote.origin.fetch "+refs/heads/*:refs/remotes/origin/*"
+          git config --get remote.origin.fetch
+          
+          echo ""
+          echo "================================================"
+          echo "=== Fetch again with new config ==="
+          echo "================================================"
+          git fetch origin
+          
+          echo ""
+          echo "================================================"
+          echo "=== Branches AFTER reconfiguration ==="
+          echo "================================================"
+          git branch -r
+          
+          echo ""
+          echo "================================================"
+          echo "=== List remote branches with auto-modernize ==="
+          echo "================================================"
+          git branch -r | grep auto-modernize || echo "No auto-modernize branches found"
+          
+          echo ""
+          echo "================================================"
+          echo "=== Try checkout auto-modernize-java21-9 ==="
+          echo "================================================"
+          git checkout auto-modernize-java21-9 || echo "Direct checkout failed, trying with origin prefix..."
+          
+          if [ $? -ne 0 ]; then
+            echo "Trying: git checkout -b auto-modernize-java21-9 origin/auto-modernize-java21-9"
+            git checkout -b auto-modernize-java21-9 origin/auto-modernize-java21-9
+          fi
+          
+          echo ""
+          echo "================================================"
+          echo "=== Final Status ==="
+          echo "================================================"
+          git status
+          
+          echo ""
+          echo "✅ SUCCESS! Branch checked out successfully!"
