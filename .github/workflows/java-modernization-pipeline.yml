@@ -198,6 +198,45 @@ jobs:
           git add pom.xml
           git commit -m "🔧 Fix POM packaging (pom → jar)" || echo "No packaging changes"
 
+      - name: 🔧 Clean up incompatible Surefire dependencies
+        working-directory: ${{ env.WORKING_DIR }}
+        run: |
+          echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+          echo "🔧 CLEANING UP SUREFIRE DEPENDENCIES"
+          echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+          echo ""
+          echo "Removing incompatible junit-platform-surefire-provider..."
+          
+          # Create temporary rewrite config
+          cat > rewrite-surefire.yml <<EOF
+          ---
+          type: specs.openrewrite.org/v1beta/recipe
+          name: com.example.CleanupSurefire
+          displayName: Remove incompatible Surefire dependencies
+          recipeList:
+            - org.openrewrite.maven.RemovePluginDependency:
+                pluginGroupId: org.apache.maven.plugins
+                pluginArtifactId: maven-surefire-plugin
+                groupId: org.junit.platform
+                artifactId: junit-platform-surefire-provider
+          EOF
+          
+          ./mvnw -B org.openrewrite.maven:rewrite-maven-plugin:5.40.0:run \
+            -Drewrite.configLocation=rewrite-surefire.yml \
+            -Drewrite.activeRecipes=com.example.CleanupSurefire
+          
+          rm rewrite-surefire.yml
+          
+          echo ""
+          echo "✅ Surefire dependencies cleaned up"
+          echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+
+      - name: 💾 Commit Surefire cleanup
+        working-directory: ${{ env.WORKING_DIR }}
+        run: |
+          git add pom.xml
+          git commit -m "🔧 Remove incompatible Surefire dependencies" || echo "No Surefire changes"
+
       - name: 📊 Run baseline tests and measure coverage
         id: baseline_coverage
         working-directory: ${{ env.WORKING_DIR }}
@@ -343,21 +382,6 @@ jobs:
           echo "• Java version upgraded"
           echo "• Spring Boot framework upgraded"
           echo "• Build compatibility fixes applied"
-          echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-
-      - name: 🔧 Fix Maven Surefire plugin compatibility
-        working-directory: ${{ env.WORKING_DIR }}
-        run: |
-          echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-          echo "🔧 FIXING MAVEN SUREFIRE PLUGIN"
-          echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-          
-          # Remove old surefire plugin configuration if it exists
-          ./mvnw -B org.openrewrite.maven:rewrite-maven-plugin:5.40.0:run \
-            -Drewrite.activeRecipes=org.openrewrite.maven.RemovePluginDependency \
-            -Drewrite.recipeParameters="pluginGroupId=org.apache.maven.plugins,pluginArtifactId=maven-surefire-plugin,groupId=org.junit.platform,artifactId=junit-platform-surefire-provider"
-          
-          echo "✅ Cleaned up incompatible Surefire dependencies"
           echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 
       - name: ⬆️ Upgrade Maven wrapper
