@@ -168,9 +168,25 @@ jobs:
           echo ""
           echo "Changing packaging from pom to jar..."
 
+          # Create temporary rewrite config
+          cat > rewrite-packaging.yml <<EOF
+          ---
+          type: specs.openrewrite.org/v1beta/recipe
+          name: com.example.FixPackaging
+          displayName: Fix POM packaging
+          recipeList:
+            - org.openrewrite.maven.ChangePackaging:
+                groupId: org.springframework
+                artifactId: gs-spring-boot
+                packaging: jar
+                oldPackaging: pom
+          EOF
+
           ./mvnw -B org.openrewrite.maven:rewrite-maven-plugin:5.40.0:run \
-            -Drewrite.activeRecipes=org.openrewrite.maven.ChangePackaging \
-            -Drewrite.recipeParameters="groupId=org.springframework,artifactId=gs-spring-boot,packaging=jar,oldPackaging=pom"
+            -Drewrite.configLocation=rewrite-packaging.yml \
+            -Drewrite.activeRecipes=com.example.FixPackaging
+
+          rm rewrite-packaging.yml
 
           echo ""
           echo "✅ Changed packaging from pom to jar"
