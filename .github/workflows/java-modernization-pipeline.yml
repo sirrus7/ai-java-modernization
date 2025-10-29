@@ -193,6 +193,12 @@ jobs:
           echo ""
           echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 
+      - name: 💾 Commit POM fixes
+        working-directory: ${{ env.WORKING_DIR }}
+        run: |
+          git add pom.xml
+          git commit -m "🔧 Fix POM packaging configuration" || echo "No POM changes"
+
       - name: 📊 Run baseline tests and measure coverage
         id: baseline_coverage
         working-directory: ${{ env.WORKING_DIR }}
