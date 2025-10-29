@@ -340,6 +340,18 @@ jobs:
           echo "• Build compatibility fixes applied"
           echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 
+      - name: ⬆️ Upgrade Maven wrapper
+        working-directory: ${{ env.WORKING_DIR }}
+        run: |
+          echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+          echo "⬆️  UPGRADING MAVEN WRAPPER"
+          echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+          echo "Upgrading to Maven 3.9.9 for plugin compatibility..."
+          ./mvnw -N wrapper:wrapper -Dmaven=3.9.9
+          chmod +x ./mvnw
+          echo "✅ Maven wrapper upgraded successfully"
+          echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+
       - name: 💾 Commit modernization changes
         working-directory: ${{ env.WORKING_DIR }}
         run: |
