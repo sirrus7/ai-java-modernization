@@ -78,18 +78,108 @@ jobs:
           chmod +x ./mvnw
           ./mvnw --version
 
-      - name: ⬆️ Upgrade Spring Boot to 2.7.x (Pre-modernization)
+      - name: 🔧 Prepare POM for modernization
         working-directory: ${{ env.WORKING_DIR }}
         run: |
+          echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+          echo "🔧 PREPARING POM FOR MODERNIZATION"
+          echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+          echo ""
+
+          # Create comprehensive rewrite recipe
+          cat > rewrite-prepare.yml <<EOF
+          ---
+          type: specs.openrewrite.org/v1beta/recipe
+          name: com.example.PrepareForModernization
+          displayName: Prepare POM for Java ${{ inputs.java_target_version }} modernization
+          recipeList:
+            # Step 1: Upgrade Spring Boot to 2.7.x
+            - org.openrewrite.java.spring.boot2.UpgradeSpringBoot_2_7
+
+            # Step 2: Change packaging from pom to jar
+            - org.openrewrite.maven.ChangePackaging:
+                groupId: org.springframework
+                artifactId: gs-spring-boot
+                packaging: jar
+                oldPackaging: pom
+
+            # Step 3: Add test dependencies that DiffBlue needs
+            - org.openrewrite.maven.AddDependency:
+                groupId: org.hamcrest
+                artifactId: hamcrest
+                version: 3.0
+                scope: test
+                onlyIfUsing: org.hamcrest.*
+                acceptTransitive: true
+
+            - org.openrewrite.maven.AddDependency:
+                groupId: org.junit.jupiter
+                artifactId: junit-jupiter-engine
+                version: 5.9.x
+                scope: test
+                onlyIfUsing: org.junit.jupiter.*
+                acceptTransitive: true
+
+            - org.openrewrite.maven.AddDependency:
+                groupId: org.mockito
+                artifactId: mockito-core
+                version: 5.x
+                scope: test
+                onlyIfUsing: org.mockito.*
+                acceptTransitive: true
+
+            - org.openrewrite.maven.AddDependency:
+                groupId: org.mockito
+                artifactId: mockito-junit-jupiter
+                version: 5.x
+                scope: test
+                onlyIfUsing: org.mockito.*
+                acceptTransitive: true
+
+            - org.openrewrite.maven.AddDependency:
+                groupId: org.springframework
+                artifactId: spring-test
+                scope: test
+                onlyIfUsing: org.springframework.test.*
+                acceptTransitive: true
+
+            - org.openrewrite.maven.AddDependency:
+                groupId: org.springframework.boot
+                artifactId: spring-boot-test
+                scope: test
+                onlyIfUsing: org.springframework.boot.test.*
+                acceptTransitive: true
+
+            # Step 4: Add maven-surefire-plugin WITHOUT bad dependencies
+            - org.openrewrite.maven.AddPlugin:
+                groupId: org.apache.maven.plugins
+                artifactId: maven-surefire-plugin
+                version: 3.2.x
+          EOF
+
+          echo "Running comprehensive POM preparation..."
+          echo "  • Upgrading Spring Boot to 2.7.x"
+          echo "  • Changing packaging: pom → jar"
+          echo "  • Adding test dependencies"
+          echo "  • Configuring maven-surefire-plugin"
+          echo ""
+
           ./mvnw -B org.openrewrite.maven:rewrite-maven-plugin:5.40.0:run \
             -Drewrite.recipeArtifactCoordinates=org.openrewrite.recipe:rewrite-spring:5.19.0 \
-            -Drewrite.activeRecipes=org.openrewrite.java.spring.boot2.UpgradeSpringBoot_2_7
+            -Drewrite.configLocation=rewrite-prepare.yml \
+            -Drewrite.activeRecipes=com.example.PrepareForModernization
 
-      - name: 💾 Commit Spring Boot upgrade
+          rm rewrite-prepare.yml
+
+          echo ""
+          echo "✅ POM prepared for modernization"
+          echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+
+      - name: 💾 Commit POM preparation
         working-directory: ${{ env.WORKING_DIR }}
         run: |
           git add .
-          git commit -m "⬆️ Upgrade Spring Boot to 2.7.x" || echo "No Spring Boot changes"
+          git commit -m "🔧 Prepare POM for Java ${{ inputs.java_target_version }} modernization" || echo "No changes"
 
       - name: ☕ Switch to target Java version
         uses: actions/setup-java@v4
@@ -114,29 +204,24 @@ jobs:
           DIFFBLUE_ACCESS_KEY: ${{ secrets.DIFFBLUE_ACCESS_KEY }}
         run: dcover activate $DIFFBLUE_ACCESS_KEY
 
-      - name: 🔧 Fix build issues iteratively (3 passes)
+      - name: 🔧 Run DiffBlue preflight check
         working-directory: ${{ env.WORKING_DIR }}
         run: |
-          for i in 1 2 3; do
-            echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-            echo "🔄 Pass $i: Running preflight check..."
-            echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-            dcover create --preflight || true
+          echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+          echo "🔄 Running DiffBlue preflight check..."
+          echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 
-            echo ""
-            echo "🔧 Pass $i: Applying fixes..."
-            dcover fix-build || true
+          dcover create --preflight || true
+          dcover fix-build || true
 
-            echo ""
-            if ! git diff --quiet; then
-              echo "📝 Changes applied in pass $i:"
-              git diff --stat
-            else
-              echo "✅ No more changes needed after pass $i"
-              break
-            fi
-            echo ""
-          done
+          if ! git diff --quiet; then
+            echo "📝 Minor fixes applied by DiffBlue"
+            git diff --stat
+            git add .
+            git commit -m "🔧 DiffBlue minor fixes" || echo "No changes"
+          else
+            echo "✅ No fixes needed - POM already prepared!"
+          fi
 
       - name: 💾 Commit build fixes
         working-directory: ${{ env.WORKING_DIR }}
@@ -158,84 +243,6 @@ jobs:
         run: |
           git add .
           git commit -m "🧪 Add DiffBlue generated baseline tests" || echo "No test changes"
-
-      - name: 🔧 Fix POM packaging configuration
-        working-directory: ${{ env.WORKING_DIR }}
-        run: |
-          echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-          echo "🔧 FIXING POM PACKAGING"
-          echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-          echo ""
-          echo "Changing packaging from pom to jar..."
-
-          # Create temporary rewrite config
-          cat > rewrite-packaging.yml <<EOF
-          ---
-          type: specs.openrewrite.org/v1beta/recipe
-          name: com.example.FixPackaging
-          displayName: Fix POM packaging
-          recipeList:
-            - org.openrewrite.maven.ChangePackaging:
-                groupId: org.springframework
-                artifactId: gs-spring-boot
-                packaging: jar
-                oldPackaging: pom
-          EOF
-
-          ./mvnw -B org.openrewrite.maven:rewrite-maven-plugin:5.40.0:run \
-            -Drewrite.configLocation=rewrite-packaging.yml \
-            -Drewrite.activeRecipes=com.example.FixPackaging
-
-          rm rewrite-packaging.yml
-
-          echo ""
-          echo "✅ Changed packaging from pom to jar"
-          echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-
-      - name: 💾 Commit POM packaging fix
-        working-directory: ${{ env.WORKING_DIR }}
-        run: |
-          git add pom.xml
-          git commit -m "🔧 Fix POM packaging (pom → jar)" || echo "No packaging changes"
-
-      - name: 🔧 Clean up incompatible Surefire dependencies
-        working-directory: ${{ env.WORKING_DIR }}
-        run: |
-          echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-          echo "🔧 CLEANING UP SUREFIRE DEPENDENCIES"
-          echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-          echo ""
-          echo "Removing incompatible junit-platform-surefire-provider..."
-          
-          # Create temporary rewrite config
-          cat > rewrite-surefire.yml <<EOF
-          ---
-          type: specs.openrewrite.org/v1beta/recipe
-          name: com.example.CleanupSurefire
-          displayName: Remove incompatible Surefire dependencies
-          recipeList:
-            - org.openrewrite.maven.RemovePluginDependency:
-                pluginGroupId: org.apache.maven.plugins
-                pluginArtifactId: maven-surefire-plugin
-                groupId: org.junit.platform
-                artifactId: junit-platform-surefire-provider
-          EOF
-          
-          ./mvnw -B org.openrewrite.maven:rewrite-maven-plugin:5.40.0:run \
-            -Drewrite.configLocation=rewrite-surefire.yml \
-            -Drewrite.activeRecipes=com.example.CleanupSurefire
-          
-          rm rewrite-surefire.yml
-          
-          echo ""
-          echo "✅ Surefire dependencies cleaned up"
-          echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-
-      - name: 💾 Commit Surefire cleanup
-        working-directory: ${{ env.WORKING_DIR }}
-        run: |
-          git add pom.xml
-          git commit -m "🔧 Remove incompatible Surefire dependencies" || echo "No Surefire changes"
 
       - name: 📊 Run baseline tests and measure coverage
         id: baseline_coverage
@@ -289,43 +296,16 @@ jobs:
       springboot_recipe: ${{ steps.recipe.outputs.springboot_recipe }}
 
     steps:
-      - name: 📥 Checkout repository with submodules
-        uses: actions/checkout@v4
+      - name: 🔧 Setup environment
+        uses: ./.github/actions/setup-modernization-env
         with:
-          submodules: recursive
-          token: ${{ secrets.GH_PAT }}
-
-      - name: 🔀 Checkout modernization branch in submodule
-        working-directory: ${{ env.WORKING_DIR }}
-        run: |
-          echo "Configuring git to fetch all branches..."
-          git config remote.origin.fetch "+refs/heads/*:refs/remotes/origin/*"
-
-          echo "Fetching all branches from origin..."
-          git fetch origin
-
-          echo "Checking out branch: ${{ needs.generate-baseline-tests.outputs.branch_name }}"
-          git checkout ${{ needs.generate-baseline-tests.outputs.branch_name }}
-
-          echo "✅ Successfully checked out branch!"
-
-      - name: ☕ Setup target Java version
-        uses: actions/setup-java@v4
-        with:
-          distribution: 'temurin'
-          java-version: ${{ inputs.java_target_version }}
-          cache: 'maven'
-          cache-dependency-path: '${{ env.WORKING_DIR }}/pom.xml'
-
-      - name: 🔧 Configure git
-        working-directory: ${{ env.WORKING_DIR }}
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-
-      - name: 🔨 Make Maven wrapper executable
-        working-directory: ${{ env.WORKING_DIR }}
-        run: chmod +x ./mvnw
+          branch_name: ${{ needs.generate-baseline-tests.outputs.branch_name }}
+          java_version: ${{ inputs.java_target_version }}
+          working_dir: ${{ env.WORKING_DIR }}
+          setup_diffblue: 'true'
+          configure_git: 'true'
+          diffblue_access_key: ${{ secrets.DIFFBLUE_ACCESS_KEY }}
+          github_token: ${{ secrets.GH_PAT }}
 
       - name: 📋 Determine OpenRewrite recipes
         id: recipe
@@ -391,7 +371,7 @@ jobs:
           echo "⬆️  UPGRADING MAVEN WRAPPER"
           echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
           echo "Upgrading to Maven 3.9.9 for plugin compatibility..."
-          ./mvnw -N wrapper:wrapper -Dmaven=3.9.9
+          ./mvnw -B -N wrapper:wrapper -Dmaven=3.9.9
           chmod +x ./mvnw
           echo "✅ Maven wrapper upgraded successfully"
           echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
@@ -401,21 +381,6 @@ jobs:
         run: |
           git add .
           git commit -m "⬆️ OpenRewrite: Modernize to ${{ steps.recipe.outputs.description }}" || echo "No changes"
-
-      - name: 🔷 Install DiffBlue Cover CLI
-        run: |
-          mkdir -p ~/diffblue-cli
-          cd ~/diffblue-cli
-          curl -sSL https://release.diffblue.com/cli/latest -o diffblue-cover.zip
-          unzip -q diffblue-cover.zip
-          rm diffblue-cover.zip
-          echo "$HOME/diffblue-cli" >> $GITHUB_PATH
-
-      - name: 🔑 Activate DiffBlue license
-        working-directory: ${{ env.WORKING_DIR }}
-        env:
-          DIFFBLUE_ACCESS_KEY: ${{ secrets.DIFFBLUE_ACCESS_KEY }}
-        run: dcover activate $DIFFBLUE_ACCESS_KEY
 
       - name: 🔧 Fix build after modernization
         working-directory: ${{ env.WORKING_DIR }}
@@ -444,45 +409,16 @@ jobs:
       tests_passed: ${{ steps.regression.outputs.passed }}
 
     steps:
-      - name: 📥 Checkout repository with submodules
-        uses: actions/checkout@v4
+      - name: 🔧 Setup environment
+        uses: ./.github/actions/setup-modernization-env
         with:
-          submodules: recursive
-          token: ${{ secrets.GH_PAT }}
-
-      - name: 🔀 Checkout modernization branch
-        working-directory: ${{ env.WORKING_DIR }}
-        run: |
-          git config remote.origin.fetch "+refs/heads/*:refs/remotes/origin/*"
-          git fetch origin
-          git checkout ${{ needs.generate-baseline-tests.outputs.branch_name }}
-
-      - name: ☕ Setup target Java version
-        uses: actions/setup-java@v4
-        with:
-          distribution: 'temurin'
-          java-version: ${{ inputs.java_target_version }}
-          cache: 'maven'
-          cache-dependency-path: '${{ env.WORKING_DIR }}/pom.xml'
-
-      - name: 🔨 Make Maven wrapper executable
-        working-directory: ${{ env.WORKING_DIR }}
-        run: chmod +x ./mvnw
-
-      - name: 🔷 Install DiffBlue Cover CLI
-        run: |
-          mkdir -p ~/diffblue-cli
-          cd ~/diffblue-cli
-          curl -sSL https://release.diffblue.com/cli/latest -o diffblue-cover.zip
-          unzip -q diffblue-cover.zip
-          rm diffblue-cover.zip
-          echo "$HOME/diffblue-cli" >> $GITHUB_PATH
-
-      - name: 🔑 Activate DiffBlue license
-        working-directory: ${{ env.WORKING_DIR }}
-        env:
-          DIFFBLUE_ACCESS_KEY: ${{ secrets.DIFFBLUE_ACCESS_KEY }}
-        run: dcover activate $DIFFBLUE_ACCESS_KEY
+          branch_name: ${{ needs.generate-baseline-tests.outputs.branch_name }}
+          java_version: ${{ inputs.java_target_version }}
+          working_dir: ${{ env.WORKING_DIR }}
+          setup_diffblue: 'true'
+          configure_git: 'false'
+          diffblue_access_key: ${{ secrets.DIFFBLUE_ACCESS_KEY }}
+          github_token: ${{ secrets.GH_PAT }}
 
       - name: 🧪 Run regression test suite
         id: regression
@@ -528,32 +464,15 @@ jobs:
     needs: [ generate-baseline-tests, run-regression-tests ]
 
     steps:
-      - name: 📥 Checkout repository with submodules
-        uses: actions/checkout@v4
+      - name: 🔧 Setup environment
+        uses: ./.github/actions/setup-modernization-env
         with:
-          submodules: recursive
-          token: ${{ secrets.GH_PAT }}
-
-      - name: 🔀 Checkout modernization branch
-        working-directory: ${{ env.WORKING_DIR }}
-        run: |
-          git config remote.origin.fetch "+refs/heads/*:refs/remotes/origin/*"
-          git fetch origin
-          git checkout ${{ needs.generate-baseline-tests.outputs.branch_name }}
-
-      - name: ☕ Setup target Java version
-        uses: actions/setup-java@v4
-        with:
-          distribution: 'temurin'
-          java-version: ${{ inputs.java_target_version }}
-          cache: 'maven'
-          cache-dependency-path: '${{ env.WORKING_DIR }}/pom.xml'
-
-      - name: 🔧 Configure git
-        working-directory: ${{ env.WORKING_DIR }}
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
+          branch_name: ${{ needs.generate-baseline-tests.outputs.branch_name }}
+          java_version: ${{ inputs.java_target_version }}
+          working_dir: ${{ env.WORKING_DIR }}
+          setup_diffblue: 'false'
+          configure_git: 'true'  # ← Needs to commit
+          github_token: ${{ secrets.GH_PAT }}
 
       - name: 🐍 Setup Python for LLM script
         uses: actions/setup-python@v5
@@ -611,45 +530,16 @@ jobs:
     needs: [ generate-baseline-tests, apply-openrewrite-modernization, apply-llm-style-guide ]
 
     steps:
-      - name: 📥 Checkout repository with submodules
-        uses: actions/checkout@v4
+      - name: 🔧 Setup environment
+        uses: ./.github/actions/setup-modernization-env
         with:
-          submodules: recursive
-          token: ${{ secrets.GH_PAT }}
-
-      - name: 🔀 Checkout modernization branch
-        working-directory: ${{ env.WORKING_DIR }}
-        run: |
-          git config remote.origin.fetch "+refs/heads/*:refs/remotes/origin/*"
-          git fetch origin
-          git checkout ${{ needs.generate-baseline-tests.outputs.branch_name }}
-
-      - name: ☕ Setup target Java version
-        uses: actions/setup-java@v4
-        with:
-          distribution: 'temurin'
-          java-version: ${{ inputs.java_target_version }}
-          cache: 'maven'
-          cache-dependency-path: '${{ env.WORKING_DIR }}/pom.xml'
-
-      - name: 🔨 Make Maven wrapper executable
-        working-directory: ${{ env.WORKING_DIR }}
-        run: chmod +x ./mvnw
-
-      - name: 🔷 Install DiffBlue Cover CLI
-        run: |
-          mkdir -p ~/diffblue-cli
-          cd ~/diffblue-cli
-          curl -sSL https://release.diffblue.com/cli/latest -o diffblue-cover.zip
-          unzip -q diffblue-cover.zip
-          rm diffblue-cover.zip
-          echo "$HOME/diffblue-cli" >> $GITHUB_PATH
-
-      - name: 🔑 Activate DiffBlue license
-        working-directory: ${{ env.WORKING_DIR }}
-        env:
-          DIFFBLUE_ACCESS_KEY: ${{ secrets.DIFFBLUE_ACCESS_KEY }}
-        run: dcover activate $DIFFBLUE_ACCESS_KEY
+          branch_name: ${{ needs.generate-baseline-tests.outputs.branch_name }}
+          java_version: ${{ inputs.java_target_version }}
+          working_dir: ${{ env.WORKING_DIR }}
+          setup_diffblue: 'true'
+          configure_git: 'true'  # ← Needs to commit
+          diffblue_access_key: ${{ secrets.DIFFBLUE_ACCESS_KEY }}
+          github_token: ${{ secrets.GH_PAT }}
 
       - name: 🎯 Run final validation tests
         id: final_tests

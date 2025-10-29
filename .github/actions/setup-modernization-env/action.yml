@@ -1,0 +1,86 @@
+name: 'Setup Modernization Environment'
+description: 'Setup Java, Maven, and DiffBlue for modernization pipeline'
+
+inputs:
+  branch_name:
+    description: 'Branch name to checkout'
+    required: true
+  java_version:
+    description: 'Java version to setup'
+    required: true
+  working_dir:
+    description: 'Working directory (submodule path)'
+    required: true
+    default: './springboot-java8'
+  setup_diffblue:
+    description: 'Whether to install and activate DiffBlue'
+    required: false
+    default: 'true'
+  diffblue_access_key:
+    description: 'DiffBlue access key for activation'
+    required: false
+  configure_git:
+    description: 'Whether to configure git for commits'
+    required: false
+    default: 'false'
+  github_token:
+    description: 'GitHub token for checkout'
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: 📥 Checkout repository with submodules
+      uses: actions/checkout@v4
+      with:
+        submodules: recursive
+        token: ${{ inputs.github_token }}
+
+    - name: 🔀 Checkout modernization branch
+      shell: bash
+      working-directory: ${{ inputs.working_dir }}
+      run: |
+        git config remote.origin.fetch "+refs/heads/*:refs/remotes/origin/*"
+        git fetch origin
+        git checkout ${{ inputs.branch_name }}
+        echo "✅ Checked out branch: ${{ inputs.branch_name }}"
+
+    - name: ☕ Setup Java ${{ inputs.java_version }}
+      uses: actions/setup-java@v4
+      with:
+        distribution: 'temurin'
+        java-version: ${{ inputs.java_version }}
+        cache: 'maven'
+        cache-dependency-path: '${{ inputs.working_dir }}/pom.xml'
+
+    - name: 🔧 Configure git for commits
+      if: ${{ inputs.configure_git == 'true' }}
+      shell: bash
+      working-directory: ${{ inputs.working_dir }}
+      run: |
+        git config user.name "github-actions[bot]"
+        git config user.email "github-actions[bot]@users.noreply.github.com"
+
+    - name: 🔨 Make Maven wrapper executable
+      shell: bash
+      working-directory: ${{ inputs.working_dir }}
+      run: chmod +x ./mvnw
+
+    - name: 🔷 Install DiffBlue Cover CLI
+      if: ${{ inputs.setup_diffblue == 'true' }}
+      shell: bash
+      run: |
+        mkdir -p ~/diffblue-cli
+        cd ~/diffblue-cli
+        curl -sSL https://release.diffblue.com/cli/latest -o diffblue-cover.zip
+        unzip -q diffblue-cover.zip
+        rm diffblue-cover.zip
+        echo "$HOME/diffblue-cli" >> $GITHUB_PATH
+
+    - name: 🔑 Activate DiffBlue license
+      if: ${{ inputs.setup_diffblue == 'true' }}
+      shell: bash
+      working-directory: ${{ inputs.working_dir }}
+      env:
+        DIFFBLUE_ACCESS_KEY: ${{ inputs.diffblue_access_key }}
+      run: dcover activate $DIFFBLUE_ACCESS_KEY
