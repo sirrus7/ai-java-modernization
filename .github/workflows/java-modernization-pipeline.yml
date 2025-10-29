@@ -163,41 +163,24 @@ jobs:
         working-directory: ${{ env.WORKING_DIR }}
         run: |
           echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-          echo "🔧 FIXING POM CONFIGURATION"
+          echo "🔧 FIXING POM PACKAGING"
           echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
           echo ""
+          echo "Changing packaging from pom to jar..."
 
-          python3 <<EOF
-          import re
-
-          with open('pom.xml', 'r') as f:
-              content = f.read()
-
-          # Fix 1: Change packaging from pom to jar
-          if '<packaging>pom</packaging>' in content:
-              print("✓ Fixing packaging type (pom → jar)...")
-              content = content.replace('<packaging>pom</packaging>', '<packaging>jar</packaging>')
-
-          # Fix 2: Remove incompatible Surefire dependencies
-          if 'junit-platform-surefire-provider' in content:
-              print("✓ Removing incompatible Surefire plugin dependencies...")
-              pattern = r'(<plugin>\s*<groupId>org\.apache\.maven\.plugins</groupId>\s*<artifactId>maven-surefire-plugin</artifactId>\s*<version>[^<]+</version>)\s*<dependencies>.*?</dependencies>(\s*</plugin>)'
-              content = re.sub(pattern, r'\1\2', content, flags=re.DOTALL)
-
-          with open('pom.xml', 'w') as f:
-              f.write(content)
-
-          print("✅ POM configuration fixed")
-          EOF
+          ./mvnw -B org.openrewrite.maven:rewrite-maven-plugin:5.40.0:run \
+            -Drewrite.activeRecipes=org.openrewrite.maven.ChangePackaging \
+            -Drewrite.recipeParameters="groupId=org.springframework,artifactId=gs-spring-boot,packaging=jar,oldPackaging=pom"
 
           echo ""
+          echo "✅ Changed packaging from pom to jar"
           echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 
-      - name: 💾 Commit POM fixes
+      - name: 💾 Commit POM packaging fix
         working-directory: ${{ env.WORKING_DIR }}
         run: |
           git add pom.xml
-          git commit -m "🔧 Fix POM packaging configuration" || echo "No POM changes"
+          git commit -m "🔧 Fix POM packaging (pom → jar)" || echo "No packaging changes"
 
       - name: 📊 Run baseline tests and measure coverage
         id: baseline_coverage
@@ -344,6 +327,21 @@ jobs:
           echo "• Java version upgraded"
           echo "• Spring Boot framework upgraded"
           echo "• Build compatibility fixes applied"
+          echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+
+      - name: 🔧 Fix Maven Surefire plugin compatibility
+        working-directory: ${{ env.WORKING_DIR }}
+        run: |
+          echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+          echo "🔧 FIXING MAVEN SUREFIRE PLUGIN"
+          echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+          
+          # Remove old surefire plugin configuration if it exists
+          ./mvnw -B org.openrewrite.maven:rewrite-maven-plugin:5.40.0:run \
+            -Drewrite.activeRecipes=org.openrewrite.maven.RemovePluginDependency \
+            -Drewrite.recipeParameters="pluginGroupId=org.apache.maven.plugins,pluginArtifactId=maven-surefire-plugin,groupId=org.junit.platform,artifactId=junit-platform-surefire-provider"
+          
+          echo "✅ Cleaned up incompatible Surefire dependencies"
           echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 
       - name: ⬆️ Upgrade Maven wrapper
