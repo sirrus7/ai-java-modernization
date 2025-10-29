@@ -450,42 +450,29 @@ jobs:
           echo ""
           echo "Testing modernized code against baseline..."
           echo ""
-          
-          set +e
+
+          echo "Compiling project and running tests..."
           ./mvnw -B clean install -DskipTests=false
-          MVN_EXIT=$?
-          
-          if [ $MVN_EXIT -eq 0 ]; then
-            echo ""
-            echo "Generating coverage reports..."
-            dcover coverage-reports
-            DCOVER_EXIT=$?
-          else
-            DCOVER_EXIT=1
-          fi
-          set -e
-          
+
+          echo ""
+          echo "Generating coverage reports..."
+          dcover coverage-reports
+
+          echo ""
+          echo "✅ Coverage reports generated:"
+          echo "   • diffblue-tests-jacoco-report.xml"
+          echo "   • manual-tests-jacoco-report.xml"
+          echo "   • report.json"
+
           echo ""
           echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-          if [ $MVN_EXIT -eq 0 ] && [ $DCOVER_EXIT -eq 0 ]; then
-            echo "✅ STAGE 3 COMPLETE: All Tests Passed"
-            echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-            echo "• All regression tests passed"
-            echo "• Functionality verified intact"
-            echo "• Coverage reports generated"
-            echo "• Ready for code cleanup"
-            echo "passed=true" >> $GITHUB_OUTPUT
-          else
-            echo "⚠️  STAGE 3: Tests Failed - Continuing to Cleanup"
-            echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-            echo "• Some tests failed after modernization"
-            echo "• LLM cleanup may resolve issues"
-            echo "• Will re-validate after Stage 4"
-            echo "passed=false" >> $GITHUB_OUTPUT
-          fi
+          echo "✅ STAGE 3 COMPLETE: All Tests Passed"
           echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-          exit 0
-        continue-on-error: true
+          echo "• All regression tests passed"
+          echo "• Functionality verified intact"
+          echo "• Coverage reports generated"
+          echo "• Ready for code cleanup"
+          echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 
   # ============================================================================
   # STAGE 4: Apply LLM Style Guide
