@@ -397,6 +397,7 @@ jobs:
       - name: 🔀 Checkout modernization branch
         working-directory: ${{ env.WORKING_DIR }}
         run: |
+          git config remote.origin.fetch "+refs/heads/*:refs/remotes/origin/*"
           git fetch origin
           git checkout ${{ needs.generate-baseline-tests.outputs.branch_name }}
 
@@ -493,6 +494,7 @@ jobs:
       - name: 🔀 Checkout modernization branch
         working-directory: ${{ env.WORKING_DIR }}
         run: |
+          git config remote.origin.fetch "+refs/heads/*:refs/remotes/origin/*"
           git fetch origin
           git checkout ${{ needs.generate-baseline-tests.outputs.branch_name }}
 
@@ -575,6 +577,7 @@ jobs:
       - name: 🔀 Checkout modernization branch
         working-directory: ${{ env.WORKING_DIR }}
         run: |
+          git config remote.origin.fetch "+refs/heads/*:refs/remotes/origin/*"
           git fetch origin
           git checkout ${{ needs.generate-baseline-tests.outputs.branch_name }}
 
