@@ -23,19 +23,10 @@ inputs:
     description: 'Whether to configure git for commits'
     required: false
     default: 'false'
-  github_token:
-    description: 'GitHub token for checkout'
-    required: true
 
 runs:
   using: composite
   steps:
-    - name: 📥 Checkout repository with submodules
-      uses: actions/checkout@v4
-      with:
-        submodules: recursive
-        token: ${{ inputs.github_token }}
-
     - name: 🔀 Checkout modernization branch
       shell: bash
       working-directory: ${{ inputs.working_dir }}

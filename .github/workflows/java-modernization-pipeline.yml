@@ -276,6 +276,12 @@ jobs:
       springboot_recipe: ${{ steps.recipe.outputs.springboot_recipe }}
 
     steps:
+      - name: 📥 Checkout repository with submodules
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          token: ${{ secrets.GH_PAT }}
+
       - name: 🔧 Setup environment
         uses: ./.github/actions/setup-modernization-env
         with:
@@ -285,7 +291,6 @@ jobs:
           setup_diffblue: 'true'
           configure_git: 'true'
           diffblue_access_key: ${{ secrets.DIFFBLUE_ACCESS_KEY }}
-          github_token: ${{ secrets.GH_PAT }}
 
       - name: 📋 Determine OpenRewrite recipes
         id: recipe
@@ -389,6 +394,12 @@ jobs:
       tests_passed: ${{ steps.regression.outputs.passed }}
 
     steps:
+      - name: 📥 Checkout repository with submodules
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          token: ${{ secrets.GH_PAT }}
+
       - name: 🔧 Setup environment
         uses: ./.github/actions/setup-modernization-env
         with:
@@ -398,7 +409,6 @@ jobs:
           setup_diffblue: 'true'
           configure_git: 'false'
           diffblue_access_key: ${{ secrets.DIFFBLUE_ACCESS_KEY }}
-          github_token: ${{ secrets.GH_PAT }}
 
       - name: 🧪 Run regression test suite
         id: regression
@@ -444,6 +454,12 @@ jobs:
     needs: [ generate-baseline-tests, run-regression-tests ]
 
     steps:
+      - name: 📥 Checkout repository with submodules
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          token: ${{ secrets.GH_PAT }}
+
       - name: 🔧 Setup environment
         uses: ./.github/actions/setup-modernization-env
         with:
@@ -452,7 +468,6 @@ jobs:
           working_dir: ${{ env.WORKING_DIR }}
           setup_diffblue: 'false'
           configure_git: 'true'  # ← Needs to commit
-          github_token: ${{ secrets.GH_PAT }}
 
       - name: 🐍 Setup Python for LLM script
         uses: actions/setup-python@v5
@@ -510,6 +525,12 @@ jobs:
     needs: [ generate-baseline-tests, apply-openrewrite-modernization, apply-llm-style-guide ]
 
     steps:
+      - name: 📥 Checkout repository with submodules
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          token: ${{ secrets.GH_PAT }}
+
       - name: 🔧 Setup environment
         uses: ./.github/actions/setup-modernization-env
         with:
@@ -519,7 +540,6 @@ jobs:
           setup_diffblue: 'true'
           configure_git: 'true'  # ← Needs to commit
           diffblue_access_key: ${{ secrets.DIFFBLUE_ACCESS_KEY }}
-          github_token: ${{ secrets.GH_PAT }}
 
       - name: 🎯 Run final validation tests
         id: final_tests
