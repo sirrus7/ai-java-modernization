@@ -1,14 +1,28 @@
-name: Debug Submodule Checkout
+name: Debug Stage 4 - Style Guide Application
 
 on:
   workflow_dispatch:
+    inputs:
+      submodule_branch:
+        description: 'Branch in submodule to test'
+        required: true
+        default: 'auto-modernize-java21-42'
+      java_version:
+        description: 'Java version'
+        required: true
+        type: choice
+        default: '21'
+        options:
+          - '11'
+          - '17'
+          - '21'
 
 env:
   WORKING_DIR: ./springboot-java8
 
 jobs:
-  debug-submodule-checkout:
-    name: 🐛 Debug Submodule Checkout
+  debug-stage-4:
+    name: 🐛 Debug Stage 4 - Style Guide
     runs-on: ubuntu-latest
 
     steps:
@@ -18,80 +32,77 @@ jobs:
           submodules: recursive
           token: ${{ secrets.GH_PAT }}
 
-      - name: 🔍 Debug submodule git config
+      - name: 🔀 Checkout target submodule branch
         working-directory: ${{ env.WORKING_DIR }}
         run: |
-          echo "================================================"
-          echo "=== Git Remote ==="
-          echo "================================================"
-          git remote -v
-          
-          echo ""
-          echo "================================================"
-          echo "=== Git Config (fetch refspec) ==="
-          echo "================================================"
-          git config --get remote.origin.fetch || echo "No fetch config found"
-          
-          echo ""
-          echo "================================================"
-          echo "=== Git Status ==="
-          echo "================================================"
-          git status
-          
-          echo ""
-          echo "================================================"
-          echo "=== Branches BEFORE fetch ==="
-          echo "================================================"
-          git branch -r
-          
-          echo ""
-          echo "================================================"
-          echo "=== Fetching with default config ==="
-          echo "================================================"
           git fetch origin
-          git branch -r
+          git checkout ${{ inputs.submodule_branch }}
+          git pull origin ${{ inputs.submodule_branch }}
+
+      - name: ☕ Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: ${{ inputs.java_version }}
+
+      - name: 🐍 Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: 📦 Install Anthropic SDK
+        run: pip install anthropic
+
+      - name: 🔧 Configure Git
+        working-directory: ${{ env.WORKING_DIR }}
+        run: |
+          git config user.name "GitHub Actions Bot"
+          git config user.email "actions@github.com"
+
+      - name: 📊 Show current state
+        working-directory: ${{ env.WORKING_DIR }}
+        run: |
+          echo "Current branch: $(git branch --show-current)"
+          echo "Last commit: $(git log -1 --oneline)"
+          echo ""
+          echo "Java files found:"
+          find src -name "*.java" | head -10
+
+      - name: ✨ Apply style guide with Claude
+        working-directory: ${{ env.WORKING_DIR }}
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+          echo "✨ APPLYING STYLE GUIDE WITH CLAUDE API"
+          echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+          echo ""
+          
+          python3 ../.github/scripts/apply_style_guide.py \
+            --dir src \
+            --style-guide ../.github/scripts/style_guide.txt
           
           echo ""
-          echo "================================================"
-          echo "=== Reconfigure fetch to get all branches ==="
-          echo "================================================"
-          git config remote.origin.fetch "+refs/heads/*:refs/remotes/origin/*"
-          git config --get remote.origin.fetch
-          
-          echo ""
-          echo "================================================"
-          echo "=== Fetch again with new config ==="
-          echo "================================================"
-          git fetch origin
-          
-          echo ""
-          echo "================================================"
-          echo "=== Branches AFTER reconfiguration ==="
-          echo "================================================"
-          git branch -r
-          
-          echo ""
-          echo "================================================"
-          echo "=== List remote branches with auto-modernize ==="
-          echo "================================================"
-          git branch -r | grep auto-modernize || echo "No auto-modernize branches found"
-          
-          echo ""
-          echo "================================================"
-          echo "=== Try checkout auto-modernize-java21-9 ==="
-          echo "================================================"
-          git checkout auto-modernize-java21-9 || echo "Direct checkout failed, trying with origin prefix..."
-          
-          if [ $? -ne 0 ]; then
-            echo "Trying: git checkout -b auto-modernize-java21-9 origin/auto-modernize-java21-9"
-            git checkout -b auto-modernize-java21-9 origin/auto-modernize-java21-9
-          fi
-          
-          echo ""
-          echo "================================================"
-          echo "=== Final Status ==="
-          echo "================================================"
+          echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+          echo "✅ STAGE 4 COMPLETE: Style Guide Applied"
+          echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+
+      - name: 📋 Show what changed
+        working-directory: ${{ env.WORKING_DIR }}
+        run: |
+          echo "Git status:"
           git status
-          
           echo ""
-          echo "✅ SUCCESS! Branch checked out successfully!"
+          echo "Files modified:"
+          git diff --name-only
+          echo ""
+          echo "Diff summary (first 50 lines):"
+          git diff | head -50
+
+      - name: 💾 Commit changes (dry-run)
+        working-directory: ${{ env.WORKING_DIR }}
+        run: |
+          echo "Would commit with message: '✨ Apply Java style guide with Claude'"
+          echo ""
+          echo "Changes to be committed:"
+          git diff --stat
