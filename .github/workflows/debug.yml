@@ -67,11 +67,12 @@ jobs:
           echo "✨ APPLYING STYLE GUIDE WITH CLAUDE API"
           echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
           echo ""
-          
+
           python3 ../.github/scripts/apply_style_guide.py \
             --dir src \
-            --style-guide ../.github/scripts/style_guide.txt
-          
+            --style-guide ../.github/scripts/style_guide.txt \
+            --skip-tests
+
           echo ""
           echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
           echo "✅ STAGE 4 COMPLETE: Style Guide Applied"

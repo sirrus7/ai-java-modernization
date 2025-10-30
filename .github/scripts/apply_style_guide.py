@@ -23,10 +23,16 @@ def load_style_guide(style_guide_path):
         return f.read()
 
 
-def find_java_files(directory):
+def find_java_files(directory, skip_tests=False):
     """Find all Java files in directory recursively."""
     pattern = os.path.join(directory, '**', '*.java')
-    return glob.glob(pattern, recursive=True)
+    all_files = glob.glob(pattern, recursive=True)
+
+    if skip_tests:
+        # Filter out test files
+        all_files = [f for f in all_files if '/test/' not in f and '\\test\\' not in f]
+
+    return all_files
 
 
 def apply_style_to_file(client, file_path, style_guide):
@@ -97,6 +103,7 @@ def main():
     parser = argparse.ArgumentParser(description='Apply Java style guide using Claude API')
     parser.add_argument('--dir', required=True, help='Source directory containing Java files')
     parser.add_argument('--style-guide', required=True, help='Path to style guide file')
+    parser.add_argument('--skip-tests', action='store_true', help='Skip test files (files in src/test/)')
 
     args = parser.parse_args()
 
@@ -112,7 +119,9 @@ def main():
 
     # Find Java files
     print(f"🔍 Searching for Java files in: {args.dir}")
-    java_files = find_java_files(args.dir)
+    if args.skip_tests:
+        print("⏭️  Skipping test files (src/test/)")
+    java_files = find_java_files(args.dir, skip_tests=args.skip_tests)
 
     if not java_files:
         print(f"⚠️  No Java files found in {args.dir}")
