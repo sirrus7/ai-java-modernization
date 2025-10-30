@@ -349,29 +349,6 @@ jobs:
           echo "• Build compatibility fixes applied"
           echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 
-      - name: 🧹 Remove incompatible JUnit Surefire provider
-        working-directory: ${{ env.WORKING_DIR }}
-        run: |
-          echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-          echo "🧹 Removing incompatible junit-platform-surefire-provider"
-          echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-          echo ""
-          echo "Modern Maven Surefire 3.x has native JUnit 5 support."
-          echo "The old provider dependency causes classpath conflicts."
-          echo ""
-          
-          ./mvnw -U org.openrewrite.maven:rewrite-maven-plugin:run \
-            -Drewrite.recipeArtifactCoordinates=org.openrewrite.recipe:rewrite-maven:RELEASE \
-            -Drewrite.activeRecipes=org.openrewrite.maven.RemovePluginDependency \
-            -Drewrite.options.pluginGroupId=org.apache.maven.plugins \
-            -Drewrite.options.pluginArtifactId=maven-surefire-plugin \
-            -Drewrite.options.groupId=org.junit.platform \
-            -Drewrite.options.artifactId=junit-platform-surefire-provider
-          
-          echo ""
-          echo "✅ Removed junit-platform-surefire-provider from Surefire plugin"
-          echo ""
-
       - name: ⬆️ Upgrade Maven wrapper
         working-directory: ${{ env.WORKING_DIR }}
         run: |
@@ -383,6 +360,29 @@ jobs:
           chmod +x ./mvnw
           echo "✅ Maven wrapper upgraded successfully"
           echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+
+      - name: 🧹 Remove incompatible JUnit Surefire provider
+        working-directory: ${{ env.WORKING_DIR }}
+        run: |
+          echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+          echo "🧹 Removing incompatible junit-platform-surefire-provider"
+          echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+          echo ""
+          echo "Modern Maven Surefire 3.x has native JUnit 5 support."
+          echo "The old provider dependency causes classpath conflicts."
+          echo ""
+          
+          ./mvnw -B -U org.openrewrite.maven:rewrite-maven-plugin:run \
+            -Drewrite.recipeArtifactCoordinates=org.openrewrite.recipe:rewrite-maven:RELEASE \
+            -Drewrite.activeRecipes=org.openrewrite.maven.RemovePluginDependency \
+            -Drewrite.options.pluginGroupId=org.apache.maven.plugins \
+            -Drewrite.options.pluginArtifactId=maven-surefire-plugin \
+            -Drewrite.options.groupId=org.junit.platform \
+            -Drewrite.options.artifactId=junit-platform-surefire-provider
+          
+          echo ""
+          echo "✅ Removed junit-platform-surefire-provider from Surefire plugin"
+          echo ""
 
       - name: 💾 Commit modernization changes
         working-directory: ${{ env.WORKING_DIR }}
