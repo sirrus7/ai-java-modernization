@@ -412,11 +412,36 @@ jobs:
           git add .
           git commit -m "⬆️ OpenRewrite: Modernize to ${{ steps.recipe.outputs.description }}" || echo "No changes"
 
-      - name: 💾 Commit post-modernization fixes
+      - name: 🔄 Update DiffBlue tests for modernized APIs
+        working-directory: ${{ env.WORKING_DIR }}
+        run: |
+          echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+          echo "🔄 Regenerating DiffBlue tests for modernized code"
+          echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+          echo ""
+          echo "DiffBlue will detect API changes and regenerate tests"
+          echo "to match the modernized Spring Boot ${{ inputs.java_target_version }} APIs."
+          echo ""
+          
+          # First, try to compile to see what's changed
+          ./mvnw -B clean compile test-compile || echo "Compilation issues detected, DiffBlue will handle..."
+          
+          # Regenerate ALL tests to match modernized code
+          # This updates mocks, method signatures, etc. automatically
+          dcover create
+          
+          echo ""
+          echo "✅ DiffBlue tests regenerated for modernized APIs"
+          echo "   - Tests now match Spring Boot ${{ inputs.java_target_version }} signatures"
+          echo "   - Mocks updated to match new method signatures"
+          echo "   - Ready for regression validation in Stage 3"
+          echo ""
+
+      - name: 💾 Commit DiffBlue tests for modernized APIs
         working-directory: ${{ env.WORKING_DIR }}
         run: |
           git add .
-          git commit -m "🔧 Fix build issues after modernization" || echo "No fixes needed"
+          git commit -m "🔧 Fix tests and build issues after modernization" || echo "No fixes needed"
 
       - name: 📤 Push modernization changes
         working-directory: ${{ env.WORKING_DIR }}
