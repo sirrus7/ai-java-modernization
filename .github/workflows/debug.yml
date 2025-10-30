@@ -32,18 +32,14 @@ jobs:
           submodules: recursive
           token: ${{ secrets.GH_PAT }}
 
-      - name: 🔀 Checkout target submodule branch
-        working-directory: ${{ env.WORKING_DIR }}
-        run: |
-          git fetch origin
-          git checkout ${{ inputs.submodule_branch }}
-          git pull origin ${{ inputs.submodule_branch }}
-
-      - name: ☕ Setup Java
-        uses: actions/setup-java@v4
+      - name: 🔧 Setup environment
+        uses: ./.github/actions/setup-modernization-env
         with:
-          distribution: 'temurin'
-          java-version: ${{ inputs.java_version }}
+          branch_name: ${{ inputs.submodule_branch }}
+          java_version: ${{ inputs.java_version }}
+          working_dir: ${{ env.WORKING_DIR }}
+          setup_diffblue: 'false'
+          configure_git: 'true'
 
       - name: 🐍 Setup Python
         uses: actions/setup-python@v5
@@ -52,12 +48,6 @@ jobs:
 
       - name: 📦 Install Anthropic SDK
         run: pip install anthropic
-
-      - name: 🔧 Configure Git
-        working-directory: ${{ env.WORKING_DIR }}
-        run: |
-          git config user.name "GitHub Actions Bot"
-          git config user.email "actions@github.com"
 
       - name: 📊 Show current state
         working-directory: ${{ env.WORKING_DIR }}
