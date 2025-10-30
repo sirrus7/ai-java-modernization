@@ -178,7 +178,7 @@ jobs:
           git commit -m "🔧 Prepare POM for Java ${{ inputs.java_target_version }} modernization" || echo "No changes"
 
       - name: 📤 Push POM changes to remote
-        id: push_branch
+        id: push_branch_pom
         working-directory: ${{ env.WORKING_DIR }}
         run: |
           git push origin ${{ steps.branch.outputs.name }}
@@ -223,7 +223,7 @@ jobs:
           git commit -m "🧪 Add DiffBlue generated baseline tests" || echo "No test changes"
 
       - name: 📤 Push baseline tests to remote
-        id: push_branch
+        id: push_branch_tests
         working-directory: ${{ env.WORKING_DIR }}
         run: |
           git push origin ${{ steps.branch.outputs.name }}
