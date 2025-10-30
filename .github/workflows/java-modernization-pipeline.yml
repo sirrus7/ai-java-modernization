@@ -372,13 +372,28 @@ jobs:
           echo "The old provider dependency causes classpath conflicts."
           echo ""
 
+          # Create a temporary rewrite.yml with the recipe configuration
+          cat > rewrite.yml << 'EOF'
+          ---
+          type: specs.openrewrite.org/v1beta/recipe
+          name: com.modernization.RemoveSurefireProvider
+          displayName: Remove JUnit Platform Surefire Provider
+          description: Removes the deprecated junit-platform-surefire-provider dependency from maven-surefire-plugin
+          recipeList:
+            - org.openrewrite.maven.RemovePluginDependency:
+                pluginGroupId: org.apache.maven.plugins
+                pluginArtifactId: maven-surefire-plugin
+                groupId: org.junit.platform
+                artifactId: junit-platform-surefire-provider
+          EOF
+
+          # Run the custom recipe
           ./mvnw -B -U org.openrewrite.maven:rewrite-maven-plugin:run \
             -Drewrite.recipeArtifactCoordinates=org.openrewrite:rewrite-maven:8.64.0 \
-            -Drewrite.activeRecipes=org.openrewrite.maven.RemovePluginDependency \
-            -Drewrite.options.pluginGroupId=org.apache.maven.plugins \
-            -Drewrite.options.pluginArtifactId=maven-surefire-plugin \
-            -Drewrite.options.groupId=org.junit.platform \
-            -Drewrite.options.artifactId=junit-platform-surefire-provider
+            -Drewrite.activeRecipes=com.modernization.RemoveSurefireProvider
+
+          # Clean up the temporary file
+          rm rewrite.yml
 
           echo ""
           echo "✅ Removed junit-platform-surefire-provider from Surefire plugin"
