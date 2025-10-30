@@ -103,58 +103,54 @@ jobs:
                 packaging: jar
                 oldPackaging: pom
 
-            # Step 3: Add test dependencies that DiffBlue needs
+            # Step 3: Add test dependencies with concrete versions
             - org.openrewrite.maven.AddDependency:
                 groupId: org.hamcrest
                 artifactId: hamcrest
                 version: 3.0
                 scope: test
-                onlyIfUsing: org.hamcrest.*
                 acceptTransitive: true
 
             - org.openrewrite.maven.AddDependency:
                 groupId: org.junit.jupiter
                 artifactId: junit-jupiter-engine
-                version: 5.9.x
+                version: 5.10.3
                 scope: test
-                onlyIfUsing: org.junit.jupiter.*
                 acceptTransitive: true
 
             - org.openrewrite.maven.AddDependency:
                 groupId: org.mockito
                 artifactId: mockito-core
-                version: 5.x
+                version: 5.12.0
                 scope: test
-                onlyIfUsing: org.mockito.*
                 acceptTransitive: true
 
             - org.openrewrite.maven.AddDependency:
                 groupId: org.mockito
                 artifactId: mockito-junit-jupiter
-                version: 5.x
+                version: 5.12.0
                 scope: test
-                onlyIfUsing: org.mockito.*
                 acceptTransitive: true
 
             - org.openrewrite.maven.AddDependency:
                 groupId: org.springframework
                 artifactId: spring-test
+                version: 6.1.13
                 scope: test
-                onlyIfUsing: org.springframework.test.*
                 acceptTransitive: true
 
             - org.openrewrite.maven.AddDependency:
                 groupId: org.springframework.boot
                 artifactId: spring-boot-test
+                version: 3.3.4
                 scope: test
-                onlyIfUsing: org.springframework.boot.test.*
                 acceptTransitive: true
 
-            # Step 4: Add maven-surefire-plugin WITHOUT bad dependencies
+            # Step 4: Add maven-surefire-plugin with concrete version
             - org.openrewrite.maven.AddPlugin:
                 groupId: org.apache.maven.plugins
                 artifactId: maven-surefire-plugin
-                version: 3.2.x
+                version: 3.2.5
           EOF
 
           echo "Running comprehensive POM preparation..."
