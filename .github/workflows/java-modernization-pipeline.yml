@@ -145,6 +145,13 @@ jobs:
                 version: 3.3.4
                 scope: test
                 acceptTransitive: true
+          
+            - org.openrewrite.maven.AddDependency:
+                groupId: com.diffblue.cover
+                artifactId: cover-annotations
+                version: 1.7.0
+                scope: provided
+                acceptTransitive: true
 
             # Step 4: Remove incompatible Surefire dependency (if it exists)
             # Spring Boot parent already manages maven-surefire-plugin
