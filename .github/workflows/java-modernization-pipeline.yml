@@ -146,18 +146,20 @@ jobs:
                 scope: test
                 acceptTransitive: true
 
-            # Step 4: Add maven-surefire-plugin with concrete version
-            - org.openrewrite.maven.AddPlugin:
-                groupId: org.apache.maven.plugins
-                artifactId: maven-surefire-plugin
-                version: 3.2.5
+            # Step 4: Remove incompatible Surefire dependency (if it exists)
+            # Spring Boot parent already manages maven-surefire-plugin
+            - org.openrewrite.maven.RemovePluginDependency:
+                pluginGroupId: org.apache.maven.plugins
+                pluginArtifactId: maven-surefire-plugin
+                groupId: org.junit.platform
+                artifactId: junit-platform-surefire-provider
           EOF
 
           echo "Running comprehensive POM preparation..."
           echo "  • Upgrading Spring Boot to 2.7.x"
           echo "  • Changing packaging: pom → jar"
           echo "  • Adding test dependencies"
-          echo "  • Configuring maven-surefire-plugin"
+          echo "  • Removing incompatible Surefire dependencies"
           echo ""
 
           ./mvnw -B org.openrewrite.maven:rewrite-maven-plugin:5.40.0:run \
