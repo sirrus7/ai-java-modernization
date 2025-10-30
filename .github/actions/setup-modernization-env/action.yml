@@ -33,7 +33,17 @@ runs:
       run: |
         git config remote.origin.fetch "+refs/heads/*:refs/remotes/origin/*"
         git fetch origin
-        git checkout ${{ inputs.branch_name }}
+
+        # Checkout and track the remote branch properly
+        if git show-ref --verify --quiet refs/heads/${{ inputs.branch_name }}; then
+          echo "Local branch exists, checking out..."
+          git checkout ${{ inputs.branch_name }}
+          git pull origin ${{ inputs.branch_name }}
+        else
+          echo "Creating local branch from remote..."
+          git checkout -b ${{ inputs.branch_name }} origin/${{ inputs.branch_name }}
+        fi
+
         echo "✅ Checked out branch: ${{ inputs.branch_name }}"
 
     - name: ☕ Setup Java ${{ inputs.java_version }}

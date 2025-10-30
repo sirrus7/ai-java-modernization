@@ -288,7 +288,7 @@ jobs:
           branch_name: ${{ needs.generate-baseline-tests.outputs.branch_name }}
           java_version: ${{ inputs.java_target_version }}
           working_dir: ${{ env.WORKING_DIR }}
-          setup_diffblue: 'true'
+          setup_diffblue: 'false'
           configure_git: 'true'
           diffblue_access_key: ${{ secrets.DIFFBLUE_ACCESS_KEY }}
 
@@ -366,11 +366,6 @@ jobs:
         run: |
           git add .
           git commit -m "⬆️ OpenRewrite: Modernize to ${{ steps.recipe.outputs.description }}" || echo "No changes"
-
-      - name: 🔧 Fix build after modernization
-        working-directory: ${{ env.WORKING_DIR }}
-        run: dcover fix-build
-        continue-on-error: true
 
       - name: 💾 Commit post-modernization fixes
         working-directory: ${{ env.WORKING_DIR }}
