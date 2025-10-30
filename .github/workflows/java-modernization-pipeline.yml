@@ -446,7 +446,6 @@ jobs:
       - name: 📤 Push modernization changes
         working-directory: ${{ env.WORKING_DIR }}
         run: git push origin ${{ needs.generate-baseline-tests.outputs.branch_name }}
-
   # ============================================================================
   # STAGE 3: Run Regression Tests
   # Verify that modernized code maintains all original functionality
@@ -511,7 +510,7 @@ jobs:
 
   # ============================================================================
   # STAGE 4: Apply LLM Style Guide
-  # Use AI to apply code style guide and perform intelligent cleanup
+  # Use Claude to apply code style guide and perform intelligent cleanup
   # ============================================================================
   apply-llm-style-guide:
     name: ✨ Stage 4 - Apply LLM Style Guide
@@ -532,54 +531,44 @@ jobs:
           java_version: ${{ inputs.java_target_version }}
           working_dir: ${{ env.WORKING_DIR }}
           setup_diffblue: 'false'
-          configure_git: 'true'  # ← Needs to commit
+          configure_git: 'true'
 
-      - name: 🐍 Setup Python for LLM script
+      - name: 🐍 Setup Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
 
-      - name: 📦 Install Python dependencies
-        run: pip install anthropic requests
+      - name: 📦 Install Anthropic SDK
+        run: pip install anthropic
 
-      - name: ✨ Run LLM style guide application
-        id: llm_cleanup
+      - name: ✨ Apply style guide with Claude
         working-directory: ${{ env.WORKING_DIR }}
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: |
           echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-          echo "✨ APPLYING LLM STYLE GUIDE & CODE CLEANUP"
+          echo "✨ APPLYING STYLE GUIDE WITH CLAUDE API"
           echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
           echo ""
-          echo "Using AI to apply style guide and best practices..."
-          echo ""
-          
-          python ../transpiler/code_cleanup/cleanup.py \
-            --style-guide ../transpiler/code_cleanup/style_guide.py \
-            --target-dir src/ \
-            --output-dir src/ \
-            --java-version ${{ inputs.java_target_version }}
-          
+
+          python3 ../scripts/apply_style_guide.py \
+            --dir src \
+            --style-guide ../scripts/style_guide.txt
+
           echo ""
           echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
           echo "✅ STAGE 4 COMPLETE: Style Guide Applied"
           echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-          echo "• Code style standardized"
-          echo "• Best practices applied"
-          echo "• Ready for final validation"
-          echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 
-      - name: 💾 Commit LLM changes
+      - name: 💾 Commit style guide changes
         working-directory: ${{ env.WORKING_DIR }}
         run: |
           git add .
-          git commit -m "✨ LLM: Apply style guide and cleanup" || echo "No LLM changes"
+          git commit -m "✨ Apply Java style guide with Claude" || echo "No changes"
 
-      - name: 📤 Push cleanup changes
+      - name: 📤 Push changes
         working-directory: ${{ env.WORKING_DIR }}
         run: git push origin ${{ needs.generate-baseline-tests.outputs.branch_name }}
-
   # ============================================================================
   # STAGE 5: Final Validation & PR Creation
   # Run final tests and create pull request if all stages succeed

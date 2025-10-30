@@ -1,0 +1,41 @@
+Java Style Guide for Modernization
+
+1. Naming Conventions:
+   - Variables: camelCase (e.g., var mySpecialVariable = "foo")
+   - Constants: UPPERCASE_WITH_UNDERSCORES (e.g., MAX_SIZE)
+   - DO NOT CHANGE THE NAME OF ANY CLASS METHODS, ESPECIALLY NOT PUBLIC METHODS
+
+2. Indentation:
+   - 4 spaces per indentation level
+
+3. Class Documentation:
+   - Always include a comment above a class describing its constructor
+   - Ensure this documentation is present for all classes
+
+4. Braces:
+   - Always use curly braces, even for single-line statements
+
+5. Whitespace:
+   - Single space after keywords (if, for, while)
+   - No spaces between method names and parentheses
+
+6. Line Length:
+   - Limit to 100 characters per line
+
+7. Imports:
+   - Avoid wildcard imports
+   - Organize imports alphabetically
+
+8. Comments:
+   - Use Javadoc for public classes and methods
+   - Single-line comments: // comment
+   - Multi-line comments: /* comment */
+
+9. Error Handling:
+   - Use specific exceptions rather than generic Exception
+   - Prefer try-with-resources for resource management
+
+10. Best Practices:
+    - Use StringBuilder for string concatenation in loops
+    - Make classes final if not designed for inheritance
+    - Use modern Java features appropriate for the target version
