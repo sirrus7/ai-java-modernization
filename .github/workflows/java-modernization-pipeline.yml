@@ -371,15 +371,15 @@ jobs:
           echo "Modern Maven Surefire 3.x has native JUnit 5 support."
           echo "The old provider dependency causes classpath conflicts."
           echo ""
-          
-          ./mvnw -B -U org.openrewrite.maven:rewrite-maven-plugin:run \
-            -Drewrite.recipeArtifactCoordinates=org.openrewrite.recipe:rewrite-maven:RELEASE \
+
+          ./mvnw -U org.openrewrite.maven:rewrite-maven-plugin:run \
+            -Drewrite.recipeArtifactCoordinates=org.openrewrite.recipe:rewrite-maven:8.37.1 \
             -Drewrite.activeRecipes=org.openrewrite.maven.RemovePluginDependency \
             -Drewrite.options.pluginGroupId=org.apache.maven.plugins \
             -Drewrite.options.pluginArtifactId=maven-surefire-plugin \
             -Drewrite.options.groupId=org.junit.platform \
             -Drewrite.options.artifactId=junit-platform-surefire-provider
-          
+
           echo ""
           echo "✅ Removed junit-platform-surefire-provider from Surefire plugin"
           echo ""
