@@ -56,7 +56,7 @@ jobs:
           echo "Last commit: $(git log -1 --oneline)"
           echo ""
           echo "Java files found:"
-          find src -name "*.java" | head -10
+          find src -name "*.java" | wc -l
 
       - name: ✨ Apply style guide with Claude
         working-directory: ${{ env.WORKING_DIR }}
@@ -80,19 +80,26 @@ jobs:
       - name: 📋 Show what changed
         working-directory: ${{ env.WORKING_DIR }}
         run: |
+          echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
           echo "Git status:"
-          git status
+          git status --short
           echo ""
-          echo "Files modified:"
-          git diff --name-only
+          echo "Files modified: $(git diff --name-only | wc -l)"
           echo ""
-          echo "Diff summary (first 50 lines):"
-          git diff | head -50
+          echo "Change summary:"
+          git diff --stat
 
-      - name: 💾 Commit changes (dry-run)
+      - name: 💾 Commit and push changes
         working-directory: ${{ env.WORKING_DIR }}
         run: |
-          echo "Would commit with message: '✨ Apply Java style guide with Claude'"
+          echo "Committing changes..."
+          git add .
+          git commit -m "✨ Apply Java style guide with Claude (debug run)" || echo "No changes to commit"
+          
           echo ""
-          echo "Changes to be committed:"
-          git diff --stat
+          echo "Pushing to ${{ inputs.submodule_branch }}..."
+          git push origin ${{ inputs.submodule_branch }}
+          
+          echo ""
+          echo "✅ Changes pushed successfully!"
+          echo "You can now pull the branch to review the changes locally"
