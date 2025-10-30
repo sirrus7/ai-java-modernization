@@ -551,9 +551,9 @@ jobs:
           echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
           echo ""
 
-          python3 ../scripts/apply_style_guide.py \
+          python3 ../.github/scripts/apply_style_guide.py \
             --dir src \
-            --style-guide ../scripts/style_guide.txt
+            --style-guide ../.github/scripts/style_guide.txt
 
           echo ""
           echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
