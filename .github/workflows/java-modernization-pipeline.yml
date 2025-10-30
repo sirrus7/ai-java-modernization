@@ -177,6 +177,13 @@ jobs:
           git add .
           git commit -m "🔧 Prepare POM for Java ${{ inputs.java_target_version }} modernization" || echo "No changes"
 
+      - name: 📤 Push POM changes to remote
+        id: push_branch
+        working-directory: ${{ env.WORKING_DIR }}
+        run: |
+          git push origin ${{ steps.branch.outputs.name }}
+          echo "branch_name=${{ steps.branch.outputs.name }}" >> $GITHUB_OUTPUT
+
       - name: ☕ Switch to target Java version
         uses: actions/setup-java@v4
         with:
@@ -200,31 +207,6 @@ jobs:
           DIFFBLUE_ACCESS_KEY: ${{ secrets.DIFFBLUE_ACCESS_KEY }}
         run: dcover activate $DIFFBLUE_ACCESS_KEY
 
-      - name: 🔧 Run DiffBlue preflight check
-        working-directory: ${{ env.WORKING_DIR }}
-        run: |
-          echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-          echo "🔄 Running DiffBlue preflight check..."
-          echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-
-          dcover create --preflight || true
-          dcover fix-build || true
-
-          if ! git diff --quiet; then
-            echo "📝 Minor fixes applied by DiffBlue"
-            git diff --stat
-            git add .
-            git commit -m "🔧 DiffBlue minor fixes" || echo "No changes"
-          else
-            echo "✅ No fixes needed - POM already prepared!"
-          fi
-
-      - name: 💾 Commit build fixes
-        working-directory: ${{ env.WORKING_DIR }}
-        run: |
-          git add .
-          git commit -m "🔧 DiffBlue build fixes applied" || echo "No build fix changes"
-
       - name: 🧪 Generate baseline test suite
         working-directory: ${{ env.WORKING_DIR }}
         run: dcover create
@@ -239,6 +221,13 @@ jobs:
         run: |
           git add .
           git commit -m "🧪 Add DiffBlue generated baseline tests" || echo "No test changes"
+
+      - name: 📤 Push baseline tests to remote
+        id: push_branch
+        working-directory: ${{ env.WORKING_DIR }}
+        run: |
+          git push origin ${{ steps.branch.outputs.name }}
+          echo "branch_name=${{ steps.branch.outputs.name }}" >> $GITHUB_OUTPUT
 
       - name: 📊 Run baseline tests and measure coverage
         id: baseline_coverage
@@ -270,13 +259,6 @@ jobs:
           echo "• Repository is now protected by tests"
           echo "• Ready for modernization"
           echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-
-      - name: 📤 Push changes to remote
-        id: push_branch
-        working-directory: ${{ env.WORKING_DIR }}
-        run: |
-          git push origin ${{ steps.branch.outputs.name }}
-          echo "branch_name=${{ steps.branch.outputs.name }}" >> $GITHUB_OUTPUT
 
   # ============================================================================
   # STAGE 2: Apply OpenRewrite Modernization
