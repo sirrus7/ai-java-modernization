@@ -372,8 +372,8 @@ jobs:
           echo "The old provider dependency causes classpath conflicts."
           echo ""
 
-          ./mvnw -U org.openrewrite.maven:rewrite-maven-plugin:run \
-            -Drewrite.recipeArtifactCoordinates=org.openrewrite.recipe:rewrite-maven:8.37.1 \
+          ./mvnw -B -U org.openrewrite.maven:rewrite-maven-plugin:run \
+            -Drewrite.recipeArtifactCoordinates=org.openrewrite:rewrite-maven:8.64.0 \
             -Drewrite.activeRecipes=org.openrewrite.maven.RemovePluginDependency \
             -Drewrite.options.pluginGroupId=org.apache.maven.plugins \
             -Drewrite.options.pluginArtifactId=maven-surefire-plugin \
