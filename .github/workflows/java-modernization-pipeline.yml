@@ -225,7 +225,7 @@ jobs:
           git commit -m "🧪 Add DiffBlue generated baseline tests" || echo "No test changes"
 
       - name: 📤 Push baseline tests to remote
-        id: push_branch_tests
+        id: push_branch
         working-directory: ${{ env.WORKING_DIR }}
         run: |
           git push origin ${{ steps.branch.outputs.name }}
