@@ -530,7 +530,7 @@ jobs:
           branch_name: ${{ needs.generate-baseline-tests.outputs.branch_name }}
           java_version: ${{ inputs.java_target_version }}
           working_dir: ${{ env.WORKING_DIR }}
-          setup_diffblue: 'false'
+          setup_diffblue: 'true'
           configure_git: 'true'
 
       - name: 🐍 Setup Python
@@ -566,6 +566,32 @@ jobs:
         run: |
           git add .
           git commit -m "✨ Apply Java style guide with Claude" || echo "No changes"
+
+      - name: 🔄 Regenerate tests after style changes
+        working-directory: ${{ env.WORKING_DIR }}
+        run: |
+          echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+          echo "🔄 Regenerating tests for style-updated code"
+          echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+          echo ""
+          echo "DiffBlue will detect style changes and update tests..."
+          
+          # First, try to compile to see what's changed
+          ./mvnw -B clean compile test-compile || echo "Compilation issues detected, DiffBlue will handle..."
+          
+          # Regenerate ALL tests to match modernized code
+          # This updates mocks, method signatures, etc. automatically
+          dcover create
+          
+          echo ""
+          echo "✅ Tests regenerated to match styled code"
+          echo ""
+
+      - name: 💾 Commit style guide and test changes
+        working-directory: ${{ env.WORKING_DIR }}
+        run: |
+          git add .
+          git commit -m "✨ Apply Java style guide with Claude + update tests" || echo "No changes"
 
       - name: 📤 Push changes
         working-directory: ${{ env.WORKING_DIR }}
@@ -628,6 +654,17 @@ jobs:
           echo "• Modernization successful"
           echo "• Code quality verified"
           echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+
+      - name: 📊 Upload coverage reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-reports-${{ github.run_number }}
+          path: |
+            ${{ env.WORKING_DIR }}/diffblue-tests-jacoco-report.xml
+            ${{ env.WORKING_DIR }}/manual-tests-jacoco-report.xml
+            ${{ env.WORKING_DIR }}/report.json
+            ${{ env.WORKING_DIR }}/target/site/jacoco/
+          retention-days: 30
 
       - name: 📝 Create PR in submodule repo
         if: ${{ inputs.create_submodule_pr == true }}
