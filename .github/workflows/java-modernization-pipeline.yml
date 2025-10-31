@@ -532,6 +532,7 @@ jobs:
           working_dir: ${{ env.WORKING_DIR }}
           setup_diffblue: 'true'
           configure_git: 'true'
+          diffblue_access_key: ${{ secrets.DIFFBLUE_ACCESS_KEY }}
 
       - name: 🐍 Setup Python
         uses: actions/setup-python@v5
