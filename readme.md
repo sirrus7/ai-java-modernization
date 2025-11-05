@@ -8,7 +8,7 @@ This production-ready pipeline automates the complete modernization journey from
 
 ### Key Features
 
-- 🧪 **AI-Powered Test Generation** - Achieves ≥90% code coverage using DiffBlue's reinforcement learning
+- 🧪 **AI-Powered Test Generation** - Achieves ~80% code coverage using DiffBlue's reinforcement learning
 - ⚡ **Deterministic Upgrades** - OpenRewrite recipes handle Java & Spring Boot migrations reliably
 - ✨ **Intelligent Code Modernization** - Claude AI applies style guides and modern patterns
 - ✅ **Continuous Validation** - Regression tests at every stage ensure functionality preservation
@@ -100,14 +100,14 @@ The modernization pipeline consists of five sequential stages:
 ### GitHub Actions Setup
 
 1. **Configure repository secrets** (Settings → Secrets and variables → Actions):
-    - `DIFFBLUE_ACCESS_KEY` - Your DiffBlue license key
-    - `ANTHROPIC_API_KEY` - Your Anthropic Claude API key
-    - `GH_PAT` - Personal access token with repo permissions
+   - `DIFFBLUE_ACCESS_KEY` - Your DiffBlue license key
+   - `ANTHROPIC_API_KEY` - Your Anthropic Claude API key
+   - `GH_PAT` - Personal access token with repo permissions
 
 2. **Trigger the pipeline** (Actions → Java Modernization Pipeline → Run workflow):
-    - **Submodule branch**: The branch to modernize (default: `master`)
-    - **Target Java version**: Choose 11, 17, or 21
-    - **Create PR**: Check to automatically create a pull request
+   - **Submodule branch**: The branch to modernize (default: `master`)
+   - **Target Java version**: Choose 11, 17, or 21
+   - **Create PR**: Check to automatically create a pull request
 
 ## Pipeline Stages Explained
 
@@ -127,7 +127,7 @@ The modernization pipeline consists of five sequential stages:
 - **JaCoCo**: Measures line and branch coverage
 - **JUnit 5**: Modern testing framework
 
-**Output**: Branch with 90%+ test coverage protecting all business logic
+**Output**: Branch with ~80% test coverage protecting all business logic
 
 ---
 
@@ -242,6 +242,8 @@ This demo showcases the pipeline's ability to handle:
 - Legacy Lombok patterns
 - Missing test coverage
 
+**Typical Coverage Results**: DiffBlue generates approximately 79-80% line coverage on this demo project.
+
 ## Local Development Scripts
 
 ### DiffBlue Test Generation
@@ -293,9 +295,9 @@ type: specs.openrewrite.org/v1beta/recipe
 name: com.yourcompany.CustomMigration
 displayName: Custom Java Migration
 recipeList:
-  - org.openrewrite.java.migrate.UpgradeToJava21
-  - org.openrewrite.java.spring.boot3.UpgradeSpringBoot_3_3
-  # Add custom recipes here
+   - org.openrewrite.java.migrate.UpgradeToJava21
+   - org.openrewrite.java.spring.boot3.UpgradeSpringBoot_3_3
+   # Add custom recipes here
 ```
 
 ### Customizing Style Guide
@@ -314,8 +316,8 @@ Modify `.github/workflows/java-modernization-pipeline.yml`:
 
 ```yaml
 env:
-  JVM_ARGS: -Xmx4096m  # Increase for larger projects
-  WORKING_DIR: ./your-submodule-path
+   JVM_ARGS: -Xmx4096m  # Increase for larger projects
+   WORKING_DIR: ./your-submodule-path
 ```
 
 ## Troubleshooting
