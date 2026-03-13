@@ -63,7 +63,7 @@ ai-java-modernization/
 **Location:** Embedded in `readme.md` as hero image, also in `docs/architecture.md`
 **Audience:** All
 
-Shows the end-to-end pipeline at a glance: a developer triggers `workflow_dispatch` with a `java_version` parameter, which runs 5 sequential GitHub Actions stages, consuming external tools (DiffBlue, OpenRewrite, Claude API, JaCoCo), and producing a modernized pull request and coverage artifacts.
+Shows the end-to-end pipeline at a glance: a developer triggers `workflow_dispatch` with `java_target_version`, `submodule_branch`, and `create_submodule_pr` parameters, which runs 5 sequential GitHub Actions stages, consuming external tools (DiffBlue, OpenRewrite, Claude API, JaCoCo), and producing a modernized pull request and coverage artifacts.
 
 **Distinguishes from Diagram 3:** Diagram 1 shows *flow and sequence* — what happens and in what order. Diagram 3 shows *static relationships* — what tools exist, which secrets they require, and what they produce, without time ordering.
 
@@ -200,7 +200,7 @@ graph TD
 **Location:** `docs/architecture.md`
 **Audience:** Developers
 
-Tracks what gets created, transformed, and consumed at each stage. Shows Java source files, `*DiffblueTest.java` generated tests, modernized source, styled source, JaCoCo report formats, and the final pull request as discrete data artifacts moving through the pipeline.
+Tracks what gets created, transformed, and consumed at each stage. Shows Java source files, `*DiffBlueTest.java` generated tests, modernized source, styled source, JaCoCo report formats, and the final pull request as discrete data artifacts moving through the pipeline.
 
 ```mermaid
 flowchart LR
@@ -222,7 +222,7 @@ flowchart LR
 
     subgraph S4["Stage 4"]
         STY["Claude applies\nstyle guide"]
-        RE2["DiffBlue\nregenerates if needed"]
+        RE2["DiffBlue\nregenerates (unconditional)"]
     end
 
     subgraph S5["Stage 5"]
@@ -249,7 +249,7 @@ flowchart LR
 **Location:** `docs/architecture.md`
 **Audience:** Developers / Leadership
 
-Captures the conditional branching logic driven by the `java_version` workflow input parameter. Shows which OpenRewrite recipes and Spring Boot version targets apply for each path (Java 11, 17, 21), and the common post-transform steps (Maven wrapper upgrade, provider removal).
+Captures the conditional branching logic driven by the `java_target_version` workflow input parameter. Shows which OpenRewrite recipes and Spring Boot version targets apply for each path (Java 11, 17, 21), and the common post-transform steps (Maven wrapper upgrade, provider removal).
 
 ```mermaid
 flowchart TD
@@ -285,7 +285,6 @@ flowchart TD
   "dependencies": {
     "beautiful-mermaid": "latest"
   }
-
 }
 ```
 
