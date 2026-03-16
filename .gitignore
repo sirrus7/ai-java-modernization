@@ -111,3 +111,6 @@ nbdist/
 .env
 .env.*
 *.tmp
+
+node_modules/
+.superpowers/

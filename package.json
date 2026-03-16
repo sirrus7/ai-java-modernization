@@ -1,0 +1,9 @@
+{
+  "type": "module",
+  "scripts": {
+    "diagrams": "node scripts/render-diagrams.mjs"
+  },
+  "dependencies": {
+    "beautiful-mermaid": "latest"
+  }
+}
