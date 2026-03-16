@@ -1,0 +1,17 @@
+flowchart TD
+    IN(["java_target_version\nworkflow_dispatch input"])
+
+    IN --> J11{{"Java 11?"}}
+
+    J11 -->|Yes| R11["Recipe: Java8toJava11\nSpring Boot: stays 2.7.x\nJava Target: 11"]
+    J11 -->|No| J17{{"Java 17?"}}
+
+    J17 -->|Yes| R17["Recipe: UpgradeToJava17\n+ UpgradeSpringBoot_3_2\nJava Target: 17"]
+    J17 -->|No| R21["Recipe: UpgradeToJava21\n+ UpgradeSpringBoot_3_3\nJava Target: 21"]
+
+    R11 & R17 & R21 --> MW["Upgrade Maven Wrapper → 3.9.9\nRemove junit-platform-surefire-provider"]
+    MW --> OUT(["Modernized pom.xml\n+ transformed source files"])
+
+    style R11 fill:#1a1b2e,stroke:#9ece6a
+    style R17 fill:#1a1b2e,stroke:#e0af68
+    style R21 fill:#1a1b2e,stroke:#bb9af7

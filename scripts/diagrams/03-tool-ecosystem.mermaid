@@ -1,0 +1,44 @@
+graph TD
+    subgraph GHA["GitHub Actions Orchestrator"]
+        WF["java-modernization-pipeline.yml"]
+        CA["setup-modernization-env\n(composite action)"]
+        WF --> CA
+    end
+
+    subgraph AI["AI & Automation Tools"]
+        DB["DiffBlue Cover CLI\nRL-based test generation"]
+        CL["Claude API\nclaude-sonnet-4\n90% cost savings via caching"]
+        OR["OpenRewrite 5.40.0\nJava migration recipes"]
+    end
+
+    subgraph Build["Build & Test"]
+        MVN["Maven Wrapper 3.9.9"]
+        JU["JUnit 5 (Jupiter)"]
+        JC["JaCoCo\nXML · HTML · JSON"]
+        MVN --> JU --> JC
+    end
+
+    subgraph Secrets["🔐 Required Secrets"]
+        AK["ANTHROPIC_API_KEY"]
+        DK["DIFFBLUE_ACCESS_KEY"]
+        GP["GH_PAT"]
+    end
+
+    subgraph Output["Outputs"]
+        PR["Pull Request\n(gh pr create)"]
+        ART["Coverage Artifacts\n(actions/upload-artifact)"]
+        SVG["Committed Code\n(bot commit)"]
+    end
+
+    CA --> DB
+    CA --> MVN
+    AK --> CL
+    DK --> DB
+    GP --> PR
+    WF --> OR
+    WF --> CL
+    DB --> JC
+    CL --> SVG
+    OR --> SVG
+    JC --> ART
+    SVG --> PR

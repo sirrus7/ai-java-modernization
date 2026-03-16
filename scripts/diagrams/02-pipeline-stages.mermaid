@@ -1,0 +1,34 @@
+flowchart TD
+    Trigger(["🚀 workflow_dispatch\njava_target_version · submodule_branch\ncreate_submodule_pr"]) --> S1
+
+    subgraph S1["🧪 Stage 1: Generate Baseline Tests"]
+        S1A["Setup Java 8\n(initial build env)"] --> S1B["Prepare POM\n(Spring Boot → 2.7.x via OpenRewrite)"]
+        S1B --> S1C["Switch to target Java\n+ Install DiffBlue CLI"]
+        S1C --> S1D["dcover create\n(AI test generation)"]
+        S1D --> S1E["dcover coverage-reports\n~79-80% line coverage"]
+    end
+
+    subgraph S2["⚡ Stage 2: Apply OpenRewrite Modernization"]
+        S2A{java_target_version?} -->|11| S2B["Java8toJava11\n+ Spring Boot 2.7"]
+        S2A -->|17| S2C["UpgradeToJava17\n+ UpgradeSpringBoot_3_2"]
+        S2A -->|21| S2D["UpgradeToJava21\n+ UpgradeSpringBoot_3_3"]
+        S2B & S2C & S2D --> S2E["Upgrade Maven wrapper → 3.9.9\nRemove junit-platform-surefire-provider"]
+        S2E --> S2F["dcover create\n(regenerate for new APIs)"]
+    end
+
+    subgraph S3["✅ Stage 3: Regression Tests"]
+        S3A["mvn clean install\n(target Java version)"] --> S3B["dcover coverage-reports\nverify no regression"]
+    end
+
+    subgraph S4["✨ Stage 4: LLM Style Guide"]
+        S4A["Setup Python 3.11\n+ Anthropic SDK"] --> S4B["apply_style_guide.py\n(claude-sonnet-4 + caching)"]
+        S4B --> S4C["dcover create\n(unconditional regeneration\nafter style changes)"]
+    end
+
+    subgraph S5["🎯 Stage 5: Final Validation & PR"]
+        S5A["mvn clean install\n(final test run)"] --> S5B["dcover coverage-reports\nXML · JSON · HTML"]
+        S5B --> S5C["Upload artifacts\n(30-day retention)"]
+        S5C --> S5D["gh pr create\n(if create_submodule_pr=true)"]
+    end
+
+    S1 --> S2 --> S3 --> S4 --> S5

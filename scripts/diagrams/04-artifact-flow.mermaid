@@ -1,0 +1,37 @@
+flowchart LR
+    SRC["📁 Java 8\nSource Code"]
+
+    subgraph S1["Stage 1"]
+        GEN["DiffBlue\ngenerates tests"]
+    end
+
+    subgraph S2["Stage 2"]
+        MOD["OpenRewrite\ntransforms source"]
+        REG["DiffBlue\nregenerates tests"]
+    end
+
+    subgraph S3["Stage 3"]
+        RUN["Maven runs\nfull test suite"]
+        COV1["Baseline coverage\nreport"]
+    end
+
+    subgraph S4["Stage 4"]
+        STY["Claude applies\nstyle guide"]
+        RE2["DiffBlue\nregenerates (unconditional)"]
+    end
+
+    subgraph S5["Stage 5"]
+        FIN["Final Maven\ntest run"]
+        RPT["JaCoCo reports\nXML · HTML · JSON"]
+        PRC["gh pr create"]
+    end
+
+    SRC --> S1
+    S1 -->|"*DiffBlueTest.java"| S2
+    SRC -->|"unchanged"| S2
+    S2 -->|"modernized .java files"| S3
+    S3 -->|"test results"| COV1
+    S2 -->|"modernized + tests"| S4
+    S4 -->|"styled source"| S5
+    S5 --> RPT
+    S5 --> PRC

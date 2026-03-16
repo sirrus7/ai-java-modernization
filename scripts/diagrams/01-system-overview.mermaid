@@ -1,0 +1,19 @@
+flowchart LR
+    Dev["👤 Developer"] -->|"workflow_dispatch\njava_target_version: 11/17/21\nsubmodule_branch\ncreate_submodule_pr"| GHA
+
+    subgraph GHA["☁️ GitHub Actions · ubuntu-latest"]
+        S1["🧪 Stage 1\nGenerate Baseline Tests"]
+        S2["⚡ Stage 2\nApply OpenRewrite"]
+        S3["✅ Stage 3\nRegression Tests"]
+        S4["✨ Stage 4\nLLM Style Guide"]
+        S5["🎯 Stage 5\nValidate & Create PR"]
+        S1 --> S2 --> S3 --> S4 --> S5
+    end
+
+    DB["DiffBlue Cover CLI"] --> S1 & S2 & S4
+    OR["OpenRewrite 5.40.0"]  --> S2
+    CA["Claude API\nSonnet 4"]      --> S4
+    JC["JaCoCo Coverage"]     --> S3 & S5
+
+    S5 --> PR["🔀 Pull Request\nModernized Code"]
+    S5 --> ART["📦 Coverage Reports\n(30-day retention)"]
