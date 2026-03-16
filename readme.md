@@ -15,48 +15,9 @@ This production-ready pipeline automates the complete modernization journey from
 - 🤖 **Full Automation** - GitHub Actions workflow orchestrates the entire pipeline
 - 📊 **Coverage Tracking** - JaCoCo reports measure test effectiveness throughout
 
-## Pipeline Architecture
+## Architecture
 
-The modernization pipeline consists of five sequential stages:
-
-```
-┌─────────────────────────────────────────────────────────────┐
-│  Stage 1: Generate Baseline Test Suite                     │
-│  • Upgrade Spring Boot to 2.7.x for compatibility          │
-│  • Switch to target Java runtime                           │
-│  • Generate comprehensive tests with DiffBlue              │
-│  • Measure baseline coverage                               │
-└─────────────────────────────────────────────────────────────┘
-                           ↓
-┌─────────────────────────────────────────────────────────────┐
-│  Stage 2: Apply OpenRewrite Modernization                  │
-│  • Upgrade Java version (8→11/17/21)                       │
-│  • Upgrade Spring Boot framework                           │
-│  • Apply build compatibility fixes                         │
-│  • Regenerate tests for modernized APIs                    │
-└─────────────────────────────────────────────────────────────┘
-                           ↓
-┌─────────────────────────────────────────────────────────────┐
-│  Stage 3: Run Regression Tests                             │
-│  • Execute full test suite                                 │
-│  • Verify functionality against baseline                   │
-│  • Generate coverage reports                               │
-└─────────────────────────────────────────────────────────────┘
-                           ↓
-┌─────────────────────────────────────────────────────────────┐
-│  Stage 4: Apply LLM Style Guide                            │
-│  • Apply modern Java patterns with Claude                  │
-│  • Enforce style guide compliance                          │
-│  • Update tests for styled code                            │
-└─────────────────────────────────────────────────────────────┘
-                           ↓
-┌─────────────────────────────────────────────────────────────┐
-│  Stage 5: Final Validation & PR Creation                   │
-│  • Run complete test suite                                 │
-│  • Upload coverage artifacts                               │
-│  • Create pull request automatically                       │
-└─────────────────────────────────────────────────────────────┘
-```
+![System Overview](docs/diagrams/01-system-overview.svg)
 
 ## Quick Start
 
