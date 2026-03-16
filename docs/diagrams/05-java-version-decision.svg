@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 630.2429999999999 714.5" width="630.2429999999999" height="714.5" style="--bg:#FFFFFF;--fg:#27272A;background:var(--bg)">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap');
+  text { font-family: 'Inter', system-ui, sans-serif; }
+  svg {
+    /* Derived from --bg and --fg (overridable via --line, --accent, etc.) */
+    --_text:          var(--fg);
+    --_text-sec:      var(--muted, color-mix(in srgb, var(--fg) 60%, var(--bg)));
+    --_text-muted:    var(--muted, color-mix(in srgb, var(--fg) 40%, var(--bg)));
+    --_text-faint:    color-mix(in srgb, var(--fg) 25%, var(--bg));
+    --_line:          var(--line, color-mix(in srgb, var(--fg) 50%, var(--bg)));
+    --_arrow:         var(--accent, color-mix(in srgb, var(--fg) 85%, var(--bg)));
+    --_node-fill:     var(--surface, color-mix(in srgb, var(--fg) 3%, var(--bg)));
+    --_node-stroke:   var(--border, color-mix(in srgb, var(--fg) 20%, var(--bg)));
+    --_group-fill:    var(--bg);
+    --_group-hdr:     color-mix(in srgb, var(--fg) 5%, var(--bg));
+    --_inner-stroke:  color-mix(in srgb, var(--fg) 12%, var(--bg));
+    --_key-badge:     color-mix(in srgb, var(--fg) 10%, var(--bg));
+  }
+</style>
+<defs>
+  <marker id="arrowhead" markerWidth="8" markerHeight="5" refX="7" refY="2.5" orient="auto">
+    <polygon points="0 0, 8 2.5, 0 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+  <marker id="arrowhead-start" markerWidth="8" markerHeight="5" refX="1" refY="2.5" orient="auto-start-reverse">
+    <polygon points="8 0, 0 2.5, 8 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+</defs>
+<polyline class="edge" data-from="IN" data-to="J11" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="289.4314999999999,93.80000000000001 289.43149999999997,141.8" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="J11" data-to="R11" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="Yes" points="271.32599999999996,178.70000000000002 271.32599999999996,201.20000000000005 129.51749999999998,201.20000000000005 129.51749999999998,276.25" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="J11" data-to="J17" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="No" points="307.5369999999999,178.70000000000002 307.5369999999999,190.70000000000002 376.46,190.70000000000002 376.4599999999999,276.25" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="J17" data-to="R17" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="Yes" points="357.61349999999993,313.15000000000003 357.61349999999993,319.90000000000003 262.5685,319.90000000000003 262.5685,400.20000000000005" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="J17" data-to="R21" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="No" points="395.3064999999999,313.15000000000003 395.3064999999999,319.90000000000003 490.3515,319.90000000000003 490.35149999999993,400.20000000000005" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="R11" data-to="MW" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="129.51749999999998,346.95 129.51749999999998,494.9 262.5685,494.9 262.5685,518.9" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="R17" data-to="MW" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="262.5685,470.90000000000003 262.5685,494.9 262.5685,494.9 262.5685,518.9" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="R21" data-to="MW" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="490.3514999999999,470.90000000000003 490.3514999999999,494.9 262.5685,494.9 262.5685,518.9" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="MW" data-to="OUT" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="262.5685,572.7 262.5685,620.7" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<g class="edge-label" data-from="J11" data-to="R11" data-label="Yes">
+  <rect x="111.01749999999998" y="208.20000000000005" width="36.658" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="129.3465" y="223.35000000000005" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">Yes</text>
+</g>
+<g class="edge-label" data-from="J11" data-to="J17" data-label="No">
+  <rect x="360.96" y="197.70000000000002" width="30.718000000000004" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="376.31899999999996" y="212.85000000000002" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">No</text>
+</g>
+<g class="edge-label" data-from="J17" data-to="R17" data-label="Yes">
+  <rect x="244.06849999999997" y="326.90000000000003" width="36.658" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="262.3975" y="342.05" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">Yes</text>
+</g>
+<g class="edge-label" data-from="J17" data-to="R21" data-label="No">
+  <rect x="474.8515" y="326.90000000000003" width="30.718000000000004" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="490.21049999999997" y="342.05" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">No</text>
+</g>
+<g class="node" data-id="IN" data-label="java_target_version
+workflow_dispatch input" data-shape="stadium">
+  <rect x="198.43199999999996" y="40" width="181.99899999999997" height="53.800000000000004" rx="26.900000000000002" ry="26.900000000000002" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="289.4314999999999" y="66.9" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)"><tspan x="289.4314999999999" dy="-3.9000000000000012">java_target_version</tspan><tspan x="289.4314999999999" dy="16.900000000000002">workflow_dispatch input</tspan></text>
+</g>
+<g class="node" data-id="J11" data-label="Java 11?" data-shape="hexagon">
+  <polygon points="244.33999999999995,141.8 334.5229999999999,141.8 343.74799999999993,160.25 334.5229999999999,178.70000000000002 244.33999999999995,178.70000000000002 235.11499999999995,160.25" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="289.43149999999997" y="160.25" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Java 11?</text>
+</g>
+<g class="node" data-id="R11" data-label="Recipe: Java8toJava11
+Spring Boot: stays 2.7.x
+Java Target: 11" data-shape="rectangle">
+  <rect x="40" y="276.25" width="179.03499999999997" height="70.7" rx="0" ry="0" fill="#1a1b2e" stroke="#9ece6a" stroke-width="0.75" />
+  <text x="129.51749999999998" y="311.6" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)"><tspan x="129.51749999999998" dy="-12.350000000000001">Recipe: Java8toJava11</tspan><tspan x="129.51749999999998" dy="16.900000000000002">Spring Boot: stays 2.7.x</tspan><tspan x="129.51749999999998" dy="16.900000000000002">Java Target: 11</tspan></text>
+</g>
+<g class="node" data-id="J17" data-label="Java 17?" data-shape="hexagon">
+  <polygon points="329.14549999999997,276.25 423.77449999999993,276.25 432.99949999999995,294.7 423.77449999999993,313.15 329.14549999999997,313.15 319.92049999999995,294.7" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="376.4599999999999" y="294.7" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Java 17?</text>
+</g>
+<g class="node" data-id="R17" data-label="Recipe: UpgradeToJava17
++ UpgradeSpringBoot_3_2
+Java Target: 17" data-shape="rectangle">
+  <rect x="162.677" y="400.20000000000005" width="199.78299999999996" height="70.7" rx="0" ry="0" fill="#1a1b2e" stroke="#e0af68" stroke-width="0.75" />
+  <text x="262.5685" y="435.55000000000007" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)"><tspan x="262.5685" dy="-12.350000000000001">Recipe: UpgradeToJava17</tspan><tspan x="262.5685" dy="16.900000000000002">+ UpgradeSpringBoot_3_2</tspan><tspan x="262.5685" dy="16.900000000000002">Java Target: 17</tspan></text>
+</g>
+<g class="node" data-id="R21" data-label="Recipe: UpgradeToJava21
++ UpgradeSpringBoot_3_3
+Java Target: 21" data-shape="rectangle">
+  <rect x="390.4599999999999" y="400.20000000000005" width="199.78299999999996" height="70.7" rx="0" ry="0" fill="#1a1b2e" stroke="#bb9af7" stroke-width="0.75" />
+  <text x="490.3514999999999" y="435.55000000000007" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)"><tspan x="490.3514999999999" dy="-12.350000000000001">Recipe: UpgradeToJava21</tspan><tspan x="490.3514999999999" dy="16.900000000000002">+ UpgradeSpringBoot_3_3</tspan><tspan x="490.3514999999999" dy="16.900000000000002">Java Target: 21</tspan></text>
+</g>
+<g class="node" data-id="MW" data-label="Upgrade Maven Wrapper → 3.9.9
+Remove junit-platform-surefire-provider" data-shape="rectangle">
+  <rect x="126.73849999999999" y="518.9" width="271.65999999999997" height="53.800000000000004" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="262.5685" y="545.8" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)"><tspan x="262.5685" dy="-3.9000000000000012">Upgrade Maven Wrapper → 3.9.9</tspan><tspan x="262.5685" dy="16.900000000000002">Remove junit-platform-surefire-provider</tspan></text>
+</g>
+<g class="node" data-id="OUT" data-label="Modernized pom.xml
++ transformed source files" data-shape="stadium">
+  <rect x="165.641" y="620.7" width="193.85499999999993" height="53.800000000000004" rx="26.900000000000002" ry="26.900000000000002" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="262.5685" y="647.6" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)"><tspan x="262.5685" dy="-3.9000000000000012">Modernized pom.xml</tspan><tspan x="262.5685" dy="16.900000000000002">+ transformed source files</tspan></text>
+</g>
+</svg>

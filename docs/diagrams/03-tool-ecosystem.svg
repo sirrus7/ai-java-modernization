@@ -1,0 +1,134 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1006.2549999999999 1088.6" width="1006.2549999999999" height="1088.6" style="--bg:#FFFFFF;--fg:#27272A;background:var(--bg)">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap');
+  text { font-family: 'Inter', system-ui, sans-serif; }
+  svg {
+    /* Derived from --bg and --fg (overridable via --line, --accent, etc.) */
+    --_text:          var(--fg);
+    --_text-sec:      var(--muted, color-mix(in srgb, var(--fg) 60%, var(--bg)));
+    --_text-muted:    var(--muted, color-mix(in srgb, var(--fg) 40%, var(--bg)));
+    --_text-faint:    color-mix(in srgb, var(--fg) 25%, var(--bg));
+    --_line:          var(--line, color-mix(in srgb, var(--fg) 50%, var(--bg)));
+    --_arrow:         var(--accent, color-mix(in srgb, var(--fg) 85%, var(--bg)));
+    --_node-fill:     var(--surface, color-mix(in srgb, var(--fg) 3%, var(--bg)));
+    --_node-stroke:   var(--border, color-mix(in srgb, var(--fg) 20%, var(--bg)));
+    --_group-fill:    var(--bg);
+    --_group-hdr:     color-mix(in srgb, var(--fg) 5%, var(--bg));
+    --_inner-stroke:  color-mix(in srgb, var(--fg) 12%, var(--bg));
+    --_key-badge:     color-mix(in srgb, var(--fg) 10%, var(--bg));
+  }
+</style>
+<defs>
+  <marker id="arrowhead" markerWidth="8" markerHeight="5" refX="7" refY="2.5" orient="auto">
+    <polygon points="0 0, 8 2.5, 0 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+  <marker id="arrowhead-start" markerWidth="8" markerHeight="5" refX="1" refY="2.5" orient="auto-start-reverse">
+    <polygon points="8 0, 0 2.5, 8 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+</defs>
+<g class="subgraph" data-id="GHA" data-label="GitHub Actions Orchestrator">
+  <rect x="57.17175000000003" y="40" width="318.96324999999996" height="198.70000000000002" rx="0" ry="0" fill="var(--_group-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <rect x="57.17175000000003" y="40" width="318.96324999999996" height="28" rx="0" ry="0" fill="var(--_group-hdr)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <text x="69.17175000000003" y="54" font-size="12" font-weight="600" fill="var(--_text-sec)" dy="4.199999999999999">GitHub Actions Orchestrator</text>
+</g>
+<g class="subgraph" data-id="AI" data-label="AI &amp; Automation Tools">
+  <rect x="40" y="298.70000000000005" width="666.6009999999999" height="130.7" rx="0" ry="0" fill="var(--_group-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <rect x="40" y="298.70000000000005" width="666.6009999999999" height="28" rx="0" ry="0" fill="var(--_group-hdr)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <text x="52" y="312.70000000000005" font-size="12" font-weight="600" fill="var(--_text-sec)" dy="4.199999999999999">AI &amp; Automation Tools</text>
+</g>
+<g class="subgraph" data-id="Build" data-label="Build &amp; Test">
+  <rect x="569.1609999999998" y="489.4" width="247.39999999999998" height="283.6" rx="0" ry="0" fill="var(--_group-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <rect x="569.1609999999998" y="489.4" width="247.39999999999998" height="28" rx="0" ry="0" fill="var(--_group-hdr)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <text x="581.1609999999998" y="503.4" font-size="12" font-weight="600" fill="var(--_text-sec)" dy="4.199999999999999">Build &amp; Test</text>
+</g>
+<g class="subgraph" data-id="Secrets" data-label="🔐 Required Secrets">
+  <rect x="404.135" y="141.8" width="562.1199999999999" height="96.9" rx="0" ry="0" fill="var(--_group-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <rect x="404.135" y="141.8" width="562.1199999999999" height="28" rx="0" ry="0" fill="var(--_group-hdr)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <text x="416.135" y="155.8" font-size="12" font-weight="600" fill="var(--_text-sec)" dy="4.199999999999999">🔐 Required Secrets</text>
+</g>
+<g class="subgraph" data-id="Output" data-label="Outputs">
+  <rect x="262.2733333333333" y="833" width="383.869" height="215.60000000000002" rx="0" ry="0" fill="var(--_group-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <rect x="262.2733333333333" y="833" width="383.869" height="28" rx="0" ry="0" fill="var(--_group-hdr)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <text x="274.2733333333333" y="847" font-size="12" font-weight="600" fill="var(--_text-sec)" dy="4.199999999999999">Outputs</text>
+</g>
+<polyline class="edge" data-from="CA" data-to="DB" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="266.54200000000003,231.15000000000003 266.54200000000003,289.0375 595.8965,289.0375 595.8965,346.92500000000007" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="CA" data-to="MVN" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="266.54200000000003,231.15000000000003 266.54200000000003,289.0375 716.6009999999999,289.0375 716.6009999999999,533.4" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="AK" data-to="CL" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="509.2819999999999,214.25000000000003 509.2819999999999,280.70000000000005 402.39866666666666,280.70000000000005 402.39866666666666,346.92500000000007" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="DK" data-to="DB" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="727.432,214.25000000000003 727.4319999999999,280.70000000000005 627.4646666666665,280.70000000000005 627.4646666666665,346.92500000000007" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="GP" data-to="PR" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="903.3449999999999,214.25000000000003 903.3449999999999,954.8 486.9810833333333,954.8 486.9810833333333,978.8" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="WF" data-to="OR" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="186.03075,120.9 186.03075,149.125 144.406,149.125 144.406,346.92500000000007" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="WF" data-to="CL" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="186.03075,120.9 186.03075,149.125 367.002,149.125 367.002,346.92500000000007" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="DB" data-to="JC" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="595.8965,400.7250000000001 595.8965,679.2 669.1209999999999,679.2 669.1209999999999,703.2" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="CL" data-to="SVG" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="367.002,417.62500000000006 367.002,647.3125 344.81983333333335,647.3125 344.81983333333335,877" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="OR" data-to="SVG" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="144.406,400.7250000000001 144.406,647.3125 344.81983333333335,647.3125 344.81983333333335,877" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="JC" data-to="ART" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="669.1209999999999,757 669.1209999999999,803 529.2543333333333,803 529.2543333333333,877" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="WF" data-to="CA" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="186.03075,120.9 186.03075,149.125 266.54200000000003,149.125 266.54200000000003,177.35000000000002" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="MVN" data-to="JU" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="716.6009999999999,570.3 716.6009999999999,618.3" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="JU" data-to="JC" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="716.6009999999998,655.1999999999999 716.6009999999998,679.2 669.1209999999999,679.2 669.1209999999999,703.2" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="SVG" data-to="PR" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="344.81983333333335,930.8 344.81983333333335,954.8 486.9810833333333,954.8 486.9810833333333,978.8" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<g class="node" data-id="WF" data-label="java-modernization-pipeline.yml" data-shape="rectangle">
+  <rect x="73.17175000000003" y="84" width="225.71799999999993" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="186.03075" y="102.45" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">java-modernization-pipeline.yml</text>
+</g>
+<g class="node" data-id="CA" data-label="setup-modernization-env
+(composite action)" data-shape="rectangle">
+  <rect x="172.949" y="177.35000000000002" width="187.18599999999998" height="53.800000000000004" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="266.54200000000003" y="204.25000000000003" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)"><tspan x="266.54200000000003" dy="-3.9000000000000012">setup-modernization-env</tspan><tspan x="266.54200000000003" dy="16.900000000000002">(composite action)</tspan></text>
+</g>
+<g class="node" data-id="DB" data-label="DiffBlue Cover CLI
+RL-based test generation" data-shape="rectangle">
+  <rect x="501.19199999999995" y="346.92500000000007" width="189.40899999999996" height="53.800000000000004" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="595.8965" y="373.82500000000005" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)"><tspan x="595.8965" dy="-3.9000000000000012">DiffBlue Cover CLI</tspan><tspan x="595.8965" dy="16.900000000000002">RL-based test generation</tspan></text>
+</g>
+<g class="node" data-id="CL" data-label="Claude API
+claude-sonnet-4
+90% cost savings via caching" data-shape="rectangle">
+  <rect x="260.812" y="346.92500000000007" width="212.37999999999997" height="70.7" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="367.002" y="382.2750000000001" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)"><tspan x="367.002" dy="-12.350000000000001">Claude API</tspan><tspan x="367.002" dy="16.900000000000002">claude-sonnet-4</tspan><tspan x="367.002" dy="16.900000000000002">90% cost savings via caching</tspan></text>
+</g>
+<g class="node" data-id="OR" data-label="OpenRewrite 5.40.0
+Java migration recipes" data-shape="rectangle">
+  <rect x="56" y="346.92500000000007" width="176.81199999999998" height="53.800000000000004" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="144.406" y="373.82500000000005" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)"><tspan x="144.406" dy="-3.9000000000000012">OpenRewrite 5.40.0</tspan><tspan x="144.406" dy="16.900000000000002">Java migration recipes</tspan></text>
+</g>
+<g class="node" data-id="MVN" data-label="Maven Wrapper 3.9.9" data-shape="rectangle">
+  <rect x="632.6409999999998" y="533.4" width="167.92" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="716.6009999999999" y="551.85" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Maven Wrapper 3.9.9</text>
+</g>
+<g class="node" data-id="JU" data-label="JUnit 5 (Jupiter)" data-shape="rectangle">
+  <rect x="648.9429999999998" y="618.3" width="135.316" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="716.6009999999998" y="636.75" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">JUnit 5 (Jupiter)</text>
+</g>
+<g class="node" data-id="JC" data-label="JaCoCo
+XML · HTML · JSON" data-shape="rectangle">
+  <rect x="585.1609999999998" y="703.2" width="167.92" height="53.800000000000004" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="669.1209999999999" y="730.1" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)"><tspan x="669.1209999999999" dy="-3.9000000000000012">JaCoCo</tspan><tspan x="669.1209999999999" dy="16.900000000000002">XML · HTML · JSON</tspan></text>
+</g>
+<g class="node" data-id="AK" data-label="ANTHROPIC_API_KEY" data-shape="rectangle">
+  <rect x="420.135" y="177.35000000000002" width="178.29399999999998" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="509.282" y="195.8" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">ANTHROPIC_API_KEY</text>
+</g>
+<g class="node" data-id="DK" data-label="DIFFBLUE_ACCESS_KEY" data-shape="rectangle">
+  <rect x="626.429" y="177.35000000000002" width="202.00599999999994" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="727.4319999999999" y="195.8" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">DIFFBLUE_ACCESS_KEY</text>
+</g>
+<g class="node" data-id="GP" data-label="GH_PAT" data-shape="rectangle">
+  <rect x="856.435" y="177.35000000000002" width="93.82" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="903.3449999999999" y="195.8" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">GH_PAT</text>
+</g>
+<g class="node" data-id="PR" data-label="Pull Request
+(gh pr create)" data-shape="rectangle">
+  <rect x="426.7330833333333" y="978.8" width="120.49599999999998" height="53.800000000000004" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="486.9810833333333" y="1005.6999999999999" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)"><tspan x="486.9810833333333" dy="-3.9000000000000012">Pull Request</tspan><tspan x="486.9810833333333" dy="16.900000000000002">(gh pr create)</tspan></text>
+</g>
+<g class="node" data-id="ART" data-label="Coverage Artifacts
+(actions/upload-artifact)" data-shape="rectangle">
+  <rect x="439.36633333333333" y="877" width="179.77599999999998" height="53.800000000000004" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="529.2543333333333" y="903.9" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)"><tspan x="529.2543333333333" dy="-3.9000000000000012">Coverage Artifacts</tspan><tspan x="529.2543333333333" dy="16.900000000000002">(actions/upload-artifact)</tspan></text>
+</g>
+<g class="node" data-id="SVG" data-label="Committed Code
+(bot commit)" data-shape="rectangle">
+  <rect x="278.2733333333333" y="877" width="133.09300000000002" height="53.800000000000004" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="344.81983333333335" y="903.9" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)"><tspan x="344.81983333333335" dy="-3.9000000000000012">Committed Code</tspan><tspan x="344.81983333333335" dy="16.900000000000002">(bot commit)</tspan></text>
+</g>
+</svg>

@@ -4,6 +4,6 @@
     "diagrams": "node scripts/render-diagrams.mjs"
   },
   "dependencies": {
-    "beautiful-mermaid": "latest"
+    "beautiful-mermaid": "1.1.3"
   }
 }
