@@ -10,10 +10,11 @@ flowchart LR
         S1 --> S2 --> S3 --> S4 --> S5
     end
 
-    DB["DiffBlue Cover CLI"] --> S1 & S2 & S4
+    DB["Diffblue Agents\nClaude Code runner"] --> S1 & S2 & S4
     OR["OpenRewrite 5.40.0"]  --> S2
+    CC["Claude Code"]         --> DB
     CA["Claude API\nSonnet 4"]      --> S4
-    JC["JaCoCo Coverage"]     --> S3 & S5
+    TR["Maven Test Reports"]  --> S3 & S5
 
     S5 --> PR["🔀 Pull Request\nModernized Code"]
-    S5 --> ART["📦 Coverage Reports\n(30-day retention)"]
+    S5 --> ART["📦 Test Reports\n(30-day retention)"]

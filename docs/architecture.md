@@ -10,7 +10,7 @@ To regenerate after edits: `npm run diagrams`.
 
 > **Audience:** All
 
-End-to-end pipeline at a glance: a developer triggers `workflow_dispatch` with `java_target_version`, `submodule_branch`, and `create_submodule_pr` parameters, which runs 5 sequential GitHub Actions stages consuming external tools (DiffBlue, OpenRewrite, Claude API, JaCoCo), and produces a modernized pull request and coverage artifacts.
+End-to-end pipeline at a glance: a developer triggers `workflow_dispatch` with `java_target_version`, `submodule_branch`, and `create_submodule_pr` parameters, which runs 5 sequential GitHub Actions stages consuming external tools (Diffblue Agents, Claude Code, OpenRewrite, Claude API), and produces a modernized pull request and test report artifacts.
 
 ![System Overview](diagrams/01-system-overview.svg)
 
@@ -40,7 +40,7 @@ All tools and services used by the pipeline, their static relationships, require
 
 > **Audience:** Developers
 
-Tracks what gets created, transformed, and consumed at each stage: Java 8 source files, `*DiffBlueTest.java` generated tests, modernized source, styled source, JaCoCo report formats, and the final pull request as discrete data artifacts moving through the pipeline.
+Tracks what gets created, transformed, and consumed at each stage: Java 8 source files, generated regression tests, modernized source, styled source, Maven test reports, and the final pull request as discrete data artifacts moving through the pipeline.
 
 ![Artifact & Data Flow](diagrams/04-artifact-flow.svg)
 

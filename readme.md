@@ -8,12 +8,12 @@ This production-ready pipeline automates the complete modernization journey from
 
 ### Key Features
 
-- 🧪 **AI-Powered Test Generation** - Achieves ~80% code coverage using DiffBlue's reinforcement learning
+- 🧪 **Diffblue Agents Test Generation** - Uses Diffblue Agents with Claude Code to generate, validate, and commit regression tests
 - ⚡ **Deterministic Upgrades** - OpenRewrite recipes handle Java & Spring Boot migrations reliably
 - ✨ **Intelligent Code Modernization** - Claude AI applies style guides and modern patterns
 - ✅ **Continuous Validation** - Regression tests at every stage ensure functionality preservation
 - 🤖 **Full Automation** - GitHub Actions workflow orchestrates the entire pipeline
-- 📊 **Coverage Tracking** - JaCoCo reports measure test effectiveness throughout
+- 📊 **Test Report Tracking** - Maven test reports and Diffblue Agents summaries document validation throughout
 
 ## Architecture
 
@@ -23,8 +23,8 @@ This production-ready pipeline automates the complete modernization journey from
 
 ### Prerequisites
 
-- **DiffBlue License Key** - [Get a trial license](https://www.diffblue.com/)
-- **Anthropic API Key** - [Sign up for Claude access](https://www.anthropic.com/)
+- **Diffblue Agents License Key** - [Get a trial license](https://www.diffblue.com/)
+- **Anthropic API Key / Claude Code access** - Required by Diffblue Agents when using the Claude platform
 - **GitHub Personal Access Token** - With repo and workflow permissions
 - **Java** - Versions 8, 11, 17, or 21 installed locally
 - **Maven** - 3.6+ for local development
@@ -48,9 +48,9 @@ This production-ready pipeline automates the complete modernization journey from
    source .env.sh
    ```
 
-3. **Verify DiffBlue setup**
+3. **Verify Diffblue Agents setup**
    ```bash
-   bash scripts/run_diffblue.sh --working-dir ./springboot-java8
+   diffblue-agents workflows
    ```
 
 4. **Test OpenRewrite (dry run)**
@@ -61,7 +61,7 @@ This production-ready pipeline automates the complete modernization journey from
 ### GitHub Actions Setup
 
 1. **Configure repository secrets** (Settings → Secrets and variables → Actions):
-   - `DIFFBLUE_ACCESS_KEY` - Your DiffBlue license key
+   - `DIFFBLUE_ACCESS_KEY` - Your Diffblue Agents license key
    - `ANTHROPIC_API_KEY` - Your Anthropic Claude API key
    - `GH_PAT` - Personal access token with repo permissions
 
@@ -79,13 +79,13 @@ This production-ready pipeline automates the complete modernization journey from
 **What happens**:
 - Upgrades Spring Boot to 2.7.x for compatibility with modern test frameworks
 - Switches to target Java runtime environment
-- Runs DiffBlue CLI (`dcover`) to generate near-complete test coverage
-- Generates JaCoCo coverage reports for baseline measurement
+- Runs Diffblue Agents (`diffblue-agents run regression-unit-tests --auto-approve`) connected to Claude Code
+- Generates, validates, rolls back failing tests, and commits passing tests
 - Commits generated tests to a new branch
 
 **Key Technologies**:
-- **DiffBlue Cover**: Uses reinforcement learning to generate executable, valid test code
-- **JaCoCo**: Measures line and branch coverage
+- **Diffblue Agents**: Orchestrates test generation, validation, rollback, and commits
+- **Claude Code**: AI coding platform used by Diffblue Agents for test authoring
 - **JUnit 5**: Modern testing framework
 
 **Output**: Branch with ~80% test coverage protecting all business logic
@@ -102,7 +102,7 @@ This production-ready pipeline automates the complete modernization journey from
 - Applies compatibility fixes for deprecated APIs
 - Updates Maven wrapper to 3.9.9
 - Removes incompatible test dependencies
-- Regenerates DiffBlue tests to match modernized APIs
+- Regenerates generated tests with Diffblue Agents to match modernized APIs
 
 **OpenRewrite Recipes Used**:
 | Target Version | Java Recipe | Spring Boot Recipe |
@@ -125,14 +125,14 @@ This production-ready pipeline automates the complete modernization journey from
 
 **What happens**:
 - Compiles modernized code with target Java version
-- Executes complete test suite (DiffBlue + manual tests)
+- Executes complete test suite (Diffblue Agents + manual tests)
 - Validates all tests pass
-- Generates updated coverage reports
-- Compares against baseline coverage
+- Captures Maven test reports
+- Relies on Diffblue Agents coverage summaries from generation stages
 
 **Validation Criteria**:
 - ✅ All tests must pass
-- ✅ No coverage regression
+- ✅ Generated tests remain valid after modernization
 - ✅ No compilation errors
 
 **Output**: Confidence that business logic remains intact
@@ -148,7 +148,7 @@ This production-ready pipeline automates the complete modernization journey from
 - Uses Claude Sonnet 4 with prompt caching for efficiency
 - Applies style rules to all source files (skips tests)
 - Enforces naming conventions, documentation, and best practices
-- Regenerates tests to match any method signature changes
+- Regenerates tests through Diffblue Agents after style changes
 
 **Style Guide Rules**:
 - Modern naming conventions (camelCase, CONSTANTS)
@@ -172,8 +172,8 @@ This production-ready pipeline automates the complete modernization journey from
 
 **What happens**:
 - Runs complete test suite one final time
-- Generates comprehensive coverage reports
-- Uploads artifacts (coverage XML, HTML reports)
+- Uploads Maven test report artifacts
+- Preserves Diffblue Agents workflow logs for coverage and generation summaries
 - Creates detailed pull request in submodule repository
 - Includes full pipeline summary and stage results
 
@@ -181,7 +181,7 @@ This production-ready pipeline automates the complete modernization journey from
 - Pipeline configuration and run link
 - Summary of all stages completed
 - OpenRewrite recipes applied
-- Test results and coverage metrics
+- Test results and Diffblue Agents generation summary
 - Next steps for reviewers
 
 **Output**: Production-ready pull request for human review
@@ -203,24 +203,25 @@ This demo showcases the pipeline's ability to handle:
 - Legacy Lombok patterns
 - Missing test coverage
 
-**Typical Coverage Results**: DiffBlue generates approximately 79-80% line coverage on this demo project.
+**Typical Coverage Results**: Diffblue Agents targets the same regression coverage goal while validating and committing only passing tests.
 
 ## Local Development Scripts
 
-### DiffBlue Test Generation
+### Diffblue Agents Test Generation
 
 ```bash
-# Dry run - check environment setup
-bash scripts/run_diffblue.sh --working-dir path/to/project
+# List available workflows
+diffblue-agents workflows
 
-# Generate tests and commit
-bash scripts/run_diffblue.sh --working-dir path/to/project --commit
+# Generate tests and auto-approve the CI prompt
+cd path/to/project
+diffblue-agents run regression-unit-tests --auto-approve
 ```
 
 **Requirements**:
-- Valid `DIFFBLUE_LICENSE_KEY` in environment
-- Java 8, 11, 17, 20, or 21 in `JAVA_HOME`
-- Maven project with `pom.xml`
+- Active Diffblue Agents license
+- Claude Code installed and authenticated, or `ANTHROPIC_API_KEY` available for CI
+- Java and Maven or Gradle available for the target project
 
 ### OpenRewrite Modernization
 
@@ -283,14 +284,14 @@ env:
 
 ## Troubleshooting
 
-### DiffBlue Issues
+### Diffblue Agents Issues
 
 **Problem**: `Invalid license key`
 ```bash
 # Verify key is set correctly
 echo $DIFFBLUE_LICENSE_KEY
 # Re-activate
-dcover activate $DIFFBLUE_LICENSE_KEY
+diffblue-agents license activate $DIFFBLUE_LICENSE_KEY
 ```
 
 **Problem**: `Unsupported Java version`
@@ -330,7 +331,7 @@ echo $ANTHROPIC_API_KEY
 ### For Production Use
 
 1. **Test in Isolation First**: Run pipeline on a feature branch
-2. **Review Generated Tests**: Ensure DiffBlue tests are meaningful
+2. **Review Generated Tests**: Ensure Diffblue Agents tests are meaningful
 3. **Incremental Rollout**: Modernize smaller services first
 4. **Monitor After Merge**: Watch for runtime issues post-deployment
 5. **Keep Style Guide Updated**: Evolve rules based on team feedback
@@ -340,7 +341,7 @@ echo $ANTHROPIC_API_KEY
 - **Prompt Caching**: Claude API caches style guide (90% savings)
 - **Parallel Execution**: GitHub Actions stages run in parallel where possible
 - **Maven Caching**: Dependencies cached between workflow runs
-- **Artifact Reuse**: DiffBlue CLI installed once per runner
+- **Validated Commits**: Diffblue Agents commits only generated tests that compile, pass, and improve coverage
 
 ## Contributing
 
@@ -355,14 +356,14 @@ Contributions welcome! Areas for improvement:
 ## License
 
 This project is provided as-is for demonstration purposes. Individual tools have their own licenses:
-- **DiffBlue Cover**: Commercial license required
+- **Diffblue Agents**: Commercial license required
 - **OpenRewrite**: Apache 2.0
 - **Claude API**: Subject to Anthropic terms of service
 
 ## Credits
 
 - **OpenRewrite**: [openrewrite.org](https://docs.openrewrite.org/)
-- **DiffBlue**: [diffblue.com](https://www.diffblue.com/)
+- **Diffblue**: [diffblue.com](https://www.diffblue.com/)
 - **Anthropic Claude**: [anthropic.com](https://www.anthropic.com/)
 
 ## Support

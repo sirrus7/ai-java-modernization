@@ -114,3 +114,6 @@ nbdist/
 
 node_modules/
 .superpowers/
+
+# Diffblue Agents local server metadata
+**/.diffblue/server.json

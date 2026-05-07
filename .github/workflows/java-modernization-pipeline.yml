@@ -201,35 +201,27 @@ jobs:
           cache: 'maven'
           cache-dependency-path: '${{ env.WORKING_DIR }}/pom.xml'
 
-      - name: 🔷 Install DiffBlue Cover CLI
-        run: |
-          mkdir -p ~/diffblue-cli
-          cd ~/diffblue-cli
-          curl -sSL https://release.diffblue.com/cli/latest -o diffblue-cover.zip
-          unzip -q diffblue-cover.zip
-          rm diffblue-cover.zip
-          echo "$HOME/diffblue-cli" >> $GITHUB_PATH
+      - name: 🔷 Setup Diffblue Agents with Claude Code
+        uses: ./.github/actions/setup-diffblue-agents
+        with:
+          diffblue_license_key: ${{ secrets.DIFFBLUE_ACCESS_KEY }}
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
 
-      - name: 🔑 Activate DiffBlue license
+      - name: 🧪 Generate baseline test suite with Diffblue Agents
         working-directory: ${{ env.WORKING_DIR }}
         env:
-          DIFFBLUE_ACCESS_KEY: ${{ secrets.DIFFBLUE_ACCESS_KEY }}
-        run: dcover activate $DIFFBLUE_ACCESS_KEY
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          mkdir -p .git/info
+          grep -qxF ".diffblue/server.json" .git/info/exclude || echo ".diffblue/server.json" >> .git/info/exclude
+          export DIFFBLUE_AGENTS_JAVA_HOME="$JAVA_HOME"
+          diffblue-agents run regression-unit-tests --auto-approve
 
-      - name: 🧪 Generate baseline test suite
-        working-directory: ${{ env.WORKING_DIR }}
-        run: dcover create
-
-      - name: ✅ Validate generated tests
-        working-directory: ${{ env.WORKING_DIR }}
-        run: dcover validate
-        continue-on-error: true
-
-      - name: 💾 Commit baseline tests
+      - name: 💾 Inspect Diffblue Agents commits
         working-directory: ${{ env.WORKING_DIR }}
         run: |
-          git add .
-          git commit -m "🧪 Add DiffBlue generated baseline tests" || echo "No test changes"
+          git status --short
+          git log --oneline -5
 
       - name: 📤 Push baseline tests to remote
         id: push_branch
@@ -248,16 +240,9 @@ jobs:
           echo ""
           echo "Compiling project and running tests..."
           ./mvnw -B clean install -DskipTests=false
-          
           echo ""
-          echo "Generating coverage reports..."
-          dcover coverage-reports
-          
-          echo ""
-          echo "✅ Coverage reports generated:"
-          echo "   • diffblue-tests-jacoco-report.xml"
-          echo "   • manual-tests-jacoco-report.xml"
-          echo "   • report.json"
+          echo "Diffblue Agents measured baseline coverage during test generation."
+          echo "Maven test reports are available in target/surefire-reports/."
           
           echo ""
           echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
@@ -295,9 +280,14 @@ jobs:
           branch_name: ${{ needs.generate-baseline-tests.outputs.branch_name }}
           java_version: ${{ inputs.java_target_version }}
           working_dir: ${{ env.WORKING_DIR }}
-          setup_diffblue: 'true'
+          setup_diffblue: 'false'
           configure_git: 'true'
-          diffblue_access_key: ${{ secrets.DIFFBLUE_ACCESS_KEY }}
+
+      - name: 🔷 Setup Diffblue Agents with Claude Code
+        uses: ./.github/actions/setup-diffblue-agents
+        with:
+          diffblue_license_key: ${{ secrets.DIFFBLUE_ACCESS_KEY }}
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
 
       - name: 📋 Determine OpenRewrite recipes
         id: recipe
@@ -412,36 +402,33 @@ jobs:
           git add .
           git commit -m "⬆️ OpenRewrite: Modernize to ${{ steps.recipe.outputs.description }}" || echo "No changes"
 
-      - name: 🔄 Update DiffBlue tests for modernized APIs
+      - name: 🧹 Remove stale generated tests before agent regeneration
         working-directory: ${{ env.WORKING_DIR }}
         run: |
-          echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-          echo "🔄 Regenerating DiffBlue tests for modernized code"
-          echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-          echo ""
-          echo "DiffBlue will detect API changes and regenerate tests"
-          echo "to match the modernized Spring Boot ${{ inputs.java_target_version }} APIs."
-          echo ""
-          
-          # First, try to compile to see what's changed
-          ./mvnw -B clean compile test-compile || echo "Compilation issues detected, DiffBlue will handle..."
-          
-          # Regenerate ALL tests to match modernized code
-          # This updates mocks, method signatures, etc. automatically
-          dcover create
-          
-          echo ""
-          echo "✅ DiffBlue tests regenerated for modernized APIs"
-          echo "   - Tests now match Spring Boot ${{ inputs.java_target_version }} signatures"
-          echo "   - Mocks updated to match new method signatures"
-          echo "   - Ready for regression validation in Stage 3"
-          echo ""
+          if [ -d src/test ]; then
+            find src/test -name '*DiffblueTest.java' -delete
+          fi
+          git add src/test || true
+          git commit -m "🧹 Remove stale generated tests before Diffblue Agents regeneration" || echo "No stale generated tests to remove"
 
-      - name: 💾 Commit DiffBlue tests for modernized APIs
+      - name: 🔄 Update generated tests with Diffblue Agents
+        working-directory: ${{ env.WORKING_DIR }}
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+          echo "🔄 Regenerating tests for modernized code with Diffblue Agents"
+          echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+          mkdir -p .git/info
+          grep -qxF ".diffblue/server.json" .git/info/exclude || echo ".diffblue/server.json" >> .git/info/exclude
+          export DIFFBLUE_AGENTS_JAVA_HOME="$JAVA_HOME"
+          diffblue-agents run regression-unit-tests --auto-approve
+
+      - name: 💾 Inspect Diffblue Agents regeneration commits
         working-directory: ${{ env.WORKING_DIR }}
         run: |
-          git add .
-          git commit -m "🔧 Fix tests and build issues after modernization" || echo "No fixes needed"
+          git status --short
+          git log --oneline -8
 
       - name: 📤 Push modernization changes
         working-directory: ${{ env.WORKING_DIR }}
@@ -470,9 +457,8 @@ jobs:
           branch_name: ${{ needs.generate-baseline-tests.outputs.branch_name }}
           java_version: ${{ inputs.java_target_version }}
           working_dir: ${{ env.WORKING_DIR }}
-          setup_diffblue: 'true'
+          setup_diffblue: 'false'
           configure_git: 'false'
-          diffblue_access_key: ${{ secrets.DIFFBLUE_ACCESS_KEY }}
 
       - name: 🧪 Run regression test suite
         id: regression
@@ -489,14 +475,7 @@ jobs:
           ./mvnw -B clean install -DskipTests=false
 
           echo ""
-          echo "Generating coverage reports..."
-          dcover coverage-reports
-
-          echo ""
-          echo "✅ Coverage reports generated:"
-          echo "   • diffblue-tests-jacoco-report.xml"
-          echo "   • manual-tests-jacoco-report.xml"
-          echo "   • report.json"
+          echo "Maven regression test reports are available in target/surefire-reports/."
 
           echo ""
           echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
@@ -504,7 +483,7 @@ jobs:
           echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
           echo "• All regression tests passed"
           echo "• Functionality verified intact"
-          echo "• Coverage reports generated"
+          echo "• Diffblue Agents generated and validated regression tests"
           echo "• Ready for code cleanup"
           echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 
@@ -530,9 +509,14 @@ jobs:
           branch_name: ${{ needs.generate-baseline-tests.outputs.branch_name }}
           java_version: ${{ inputs.java_target_version }}
           working_dir: ${{ env.WORKING_DIR }}
-          setup_diffblue: 'true'
+          setup_diffblue: 'false'
           configure_git: 'true'
-          diffblue_access_key: ${{ secrets.DIFFBLUE_ACCESS_KEY }}
+
+      - name: 🔷 Setup Diffblue Agents with Claude Code
+        uses: ./.github/actions/setup-diffblue-agents
+        with:
+          diffblue_license_key: ${{ secrets.DIFFBLUE_ACCESS_KEY }}
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
 
       - name: 🐍 Setup Python
         uses: actions/setup-python@v5
@@ -568,31 +552,28 @@ jobs:
           git add .
           git commit -m "✨ Apply Java style guide with Claude" || echo "No changes"
 
-      - name: 🔄 Regenerate tests after style changes
+      - name: 🔄 Regenerate tests after style changes with Diffblue Agents
         working-directory: ${{ env.WORKING_DIR }}
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: |
           echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-          echo "🔄 Regenerating tests for style-updated code"
+          echo "🔄 Regenerating tests for style-updated code with Diffblue Agents"
           echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
           echo ""
-          echo "DiffBlue will detect style changes and update tests..."
-          
-          # First, try to compile to see what's changed
-          ./mvnw -B clean compile test-compile || echo "Compilation issues detected, DiffBlue will handle..."
-          
-          # Regenerate ALL tests to match modernized code
-          # This updates mocks, method signatures, etc. automatically
-          dcover create
-          
+          mkdir -p .git/info
+          grep -qxF ".diffblue/server.json" .git/info/exclude || echo ".diffblue/server.json" >> .git/info/exclude
+          export DIFFBLUE_AGENTS_JAVA_HOME="$JAVA_HOME"
+          diffblue-agents run regression-unit-tests --auto-approve
           echo ""
-          echo "✅ Tests regenerated to match styled code"
+          echo "✅ Diffblue Agents completed style-stage test regeneration"
           echo ""
 
-      - name: 💾 Commit style guide and test changes
+      - name: 💾 Inspect style guide and Diffblue Agents commits
         working-directory: ${{ env.WORKING_DIR }}
         run: |
-          git add .
-          git commit -m "✨ Apply Java style guide with Claude + update tests" || echo "No changes"
+          git status --short
+          git log --oneline -8
 
       - name: 📤 Push changes
         working-directory: ${{ env.WORKING_DIR }}
@@ -619,9 +600,8 @@ jobs:
           branch_name: ${{ needs.generate-baseline-tests.outputs.branch_name }}
           java_version: ${{ inputs.java_target_version }}
           working_dir: ${{ env.WORKING_DIR }}
-          setup_diffblue: 'true'
+          setup_diffblue: 'false'
           configure_git: 'true'  # ← Needs to commit
-          diffblue_access_key: ${{ secrets.DIFFBLUE_ACCESS_KEY }}
 
       - name: 🎯 Run final validation tests
         id: final_tests
@@ -635,35 +615,25 @@ jobs:
           echo ""
           
           ./mvnw -B clean install -DskipTests=false
-          
           echo ""
-          echo "Generating final coverage reports..."
-          dcover coverage-reports
-          
-          echo ""
-          echo "✅ Final coverage reports generated:"
-          echo "   • diffblue-tests-jacoco-report.xml"
-          echo "   • manual-tests-jacoco-report.xml"
-          echo "   • report.json"
+          echo "Maven final test reports are available in target/surefire-reports/."
           
           echo ""
           echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
           echo "✅ STAGE 5 COMPLETE: Final Validation Passed"
           echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
           echo "• All tests passing"
-          echo "• Final coverage captured"
+          echo "• Final test reports captured"
           echo "• Modernization successful"
           echo "• Code quality verified"
           echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 
-      - name: 📊 Upload coverage reports
+      - name: 📊 Upload test reports
         uses: actions/upload-artifact@v4
         with:
-          name: coverage-reports-${{ github.run_number }}
+          name: test-reports-${{ github.run_number }}
           path: |
-            ${{ env.WORKING_DIR }}/diffblue-tests-jacoco-report.xml
-            ${{ env.WORKING_DIR }}/manual-tests-jacoco-report.xml
-            ${{ env.WORKING_DIR }}/report.json
+            ${{ env.WORKING_DIR }}/target/surefire-reports/
             ${{ env.WORKING_DIR }}/target/site/jacoco/
           retention-days: 30
 
@@ -688,13 +658,14 @@ jobs:
           #### 🧪 Stage 1: Generate Baseline Test Suite
           - ✅ Spring Boot upgraded to 2.7.x (for compatibility)
           - ✅ Switched to Java ${{ inputs.java_target_version }} runtime
-          - ✅ DiffBlue baseline tests generated
-          - ✅ Test coverage measured and validated
+          - ✅ Diffblue Agents generated baseline tests through Claude Code
+          - ✅ Generated tests validated before commit
 
           #### ⚡ Stage 2: Apply OpenRewrite Modernization
           - ✅ Java version modernization applied
           - ✅ Spring Boot framework upgraded
           - ✅ Build compatibility fixes applied
+          - ✅ Diffblue Agents regenerated tests for modernized APIs
 
           #### ✅ Stage 3: Run Regression Tests
           - ✅ Post-modernization regression tests executed
@@ -703,7 +674,7 @@ jobs:
           #### ✨ Stage 4: Apply LLM Style Guide
           - ✅ AI-powered code cleanup applied
           - ✅ Style guide compliance enforced
-          - ✅ Code quality improvements made
+          - ✅ Diffblue Agents refreshed tests after style changes
 
           #### 🎯 Stage 5: Final Validation & PR Creation
           - ✅ Final test suite: **All Tests Passed**

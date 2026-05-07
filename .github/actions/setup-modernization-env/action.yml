@@ -1,5 +1,5 @@
 name: 'Setup Modernization Environment'
-description: 'Setup Java, Maven, and DiffBlue for modernization pipeline'
+description: 'Setup Java, Maven, and optional Diffblue Cover CLI for modernization pipeline'
 
 inputs:
   branch_name:

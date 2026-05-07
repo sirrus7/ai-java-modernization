@@ -1,0 +1,72 @@
+name: 'Setup Diffblue Agents'
+description: 'Install and configure Diffblue Agents with Claude Code for CI'
+
+inputs:
+  diffblue_license_key:
+    description: 'Diffblue Agents license key'
+    required: true
+  anthropic_api_key:
+    description: 'Anthropic API key used by Claude Code'
+    required: true
+  claude_cli_max_turns:
+    description: 'Maximum Claude Code turns per Diffblue Agents invocation'
+    required: false
+    default: '25'
+  agent_timeout:
+    description: 'Overall AI coding agent timeout as an ISO-8601 duration'
+    required: false
+    default: 'PT45M'
+  test_generation_timeout:
+    description: 'Per work-unit test generation timeout as an ISO-8601 duration'
+    required: false
+    default: 'PT20M'
+
+runs:
+  using: composite
+  steps:
+    - name: Setup Node.js for Claude Code
+      uses: actions/setup-node@v4
+      with:
+        node-version: '22'
+
+    - name: Install Claude Code CLI
+      shell: bash
+      env:
+        ANTHROPIC_API_KEY: ${{ inputs.anthropic_api_key }}
+      run: |
+        npm install -g @anthropic-ai/claude-code
+        claude --version
+
+    - name: Install Diffblue Agents
+      shell: bash
+      run: |
+        curl -fsSL https://release.diffblue.com/diffblue-agents/install.sh | sh
+        echo "$HOME/.diffblue/agents/cli" >> "$GITHUB_PATH"
+        export PATH="$HOME/.diffblue/agents/cli:$PATH"
+        diffblue-agents version
+
+    - name: Activate Diffblue Agents license
+      shell: bash
+      env:
+        DIFFBLUE_LICENSE_KEY: ${{ inputs.diffblue_license_key }}
+      run: |
+        export PATH="$HOME/.diffblue/agents/cli:$PATH"
+        diffblue-agents license activate "$DIFFBLUE_LICENSE_KEY"
+        diffblue-agents license
+
+    - name: Configure Diffblue Agents to use Claude Code
+      shell: bash
+      env:
+        ANTHROPIC_API_KEY: ${{ inputs.anthropic_api_key }}
+      run: |
+        export PATH="$HOME/.diffblue/agents/cli:$PATH"
+        CLAUDE_BIN="$(command -v claude)"
+        diffblue-agents install agent claude "$CLAUDE_BIN"
+        {
+          echo "DIFFBLUE_AGENTS_PLATFORM=claude"
+          echo "DIFFBLUE_AGENTS_CLAUDE_CLI_PATH=$CLAUDE_BIN"
+          echo "DIFFBLUE_AGENTS_CLAUDE_CLI_MAX_TURNS=${{ inputs.claude_cli_max_turns }}"
+          echo "DIFFBLUE_AGENTS_AGENT_TIMEOUT=${{ inputs.agent_timeout }}"
+          echo "DIFFBLUE_AGENTS_TEST_GENERATION_TIMEOUT=${{ inputs.test_generation_timeout }}"
+          echo "DIFFBLUE_AGENTS_GIT_SIGNING=false"
+        } >> "$GITHUB_ENV"

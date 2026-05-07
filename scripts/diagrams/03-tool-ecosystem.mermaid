@@ -6,15 +6,16 @@ graph TD
     end
 
     subgraph AI["AI & Automation Tools"]
-        DB["DiffBlue Cover CLI\nRL-based test generation"]
-        CL["Claude API\nclaude-sonnet-4\n90% cost savings via caching"]
+        DB["Diffblue Agents\nvalidated regression tests"]
+        CC["Claude Code\nagent platform"]
+        CL["Claude API\nclaude-sonnet-4\nstyle guide cleanup"]
         OR["OpenRewrite 5.40.0\nJava migration recipes"]
     end
 
     subgraph Build["Build & Test"]
         MVN["Maven Wrapper 3.9.9"]
         JU["JUnit 5 (Jupiter)"]
-        JC["JaCoCo\nXML · HTML · JSON"]
+        JC["Surefire / optional JaCoCo\nvalidation artifacts"]
         MVN --> JU --> JC
     end
 
@@ -33,10 +34,12 @@ graph TD
     CA --> DB
     CA --> MVN
     AK --> CL
+    AK --> CC
     DK --> DB
     GP --> PR
     WF --> OR
     WF --> CL
+    DB --> CC
     DB --> JC
     CL --> SVG
     OR --> SVG
